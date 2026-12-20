@@ -11,8 +11,7 @@ import {
   onCleanup,
 } from "solid-js";
 import { render } from "solid-js/web";
-import { examples, exampleSources, hostExamples } from "virtual:examples";
-import catalog from "../src/catalog.json";
+import { catalog, examples } from "virtual:examples";
 import tokens from "../src/tokens.json";
 import {
   Button,
@@ -179,14 +178,12 @@ function App() {
       );
     }
   }
+  const libraryStart = pages.findIndex((item) => item.slug === "components");
   const actions = (): Command[] => [
     ...pages.slice(0, -1).map(({ slug, name }, i) => ({
       label: name,
       keywords: slug,
-      group:
-        i < pages.findIndex((item) => item.slug === "components")
-          ? "Workspace"
-          : "Library",
+      group: i < libraryStart ? "Workspace" : "Library",
       run: () => go(slug),
     })),
     ...demos.map((label, i) => ({
@@ -431,7 +428,11 @@ function App() {
   );
 }
 
-const entries = catalog.map((c, i) => ({ ...c, i }));
+const entries = catalog.map((c, i) => ({
+  ...c,
+  i,
+  search: (c.group + " " + c.name).toLowerCase(),
+}));
 const groups = [
   "All",
   "AI tools",
@@ -453,15 +454,14 @@ function setGroup(name: string) {
   history.replaceState(null, "", url);
 }
 function Catalogue() {
-  const visible = createMemo(() =>
-    entries.filter(
+  const visible = createMemo(() => {
+    const term = query().trim().toLowerCase();
+    const selected = group();
+    return entries.filter(
       (c) =>
-        (group() === "All" || c.group === group()) &&
-        (c.group + " " + c.name)
-          .toLowerCase()
-          .includes(query().trim().toLowerCase()),
-    ),
-  );
+        (selected === "All" || c.group === selected) && c.search.includes(term),
+    );
+  });
   function showGroup(name: string) {
     setQuery("");
     setGroup(name);
@@ -542,11 +542,7 @@ function Catalogue() {
                 <Panel>
                   <Demo />
                 </Panel>
-                <Source
-                  name={c.name}
-                  code={exampleSources[c.i]}
-                  hosts={c.group === "AI tools"}
-                />
+                <Source name={c.name} hosts={c.group === "AI tools"} />
               </Stack>
             </article>
           );
@@ -556,14 +552,40 @@ function Catalogue() {
   );
 }
 
-function Source(p: {
-  name: string;
-  code: string;
-  hosts?: boolean;
-  summary?: string;
-}) {
+type SourceProps = { name: string; hosts?: boolean; summary?: string };
+function Source(p: SourceProps) {
+  const [snippets, setSnippets] = createSignal<Record<string, string>>();
+  const [failed, setFailed] = createSignal(false);
+  async function load() {
+    if (snippets()) return;
+    setFailed(false);
+    try {
+      setSnippets((await import("./sources.js")).default);
+    } catch {
+      setFailed(true);
+    }
+  }
+  return (
+    <details class="kit-code" onToggle={(e) => e.currentTarget.open && load()}>
+      <summary>{p.summary ?? "Source"}</summary>
+      <Show
+        when={snippets()}
+        fallback={
+          <span role="status">
+            {failed()
+              ? "Couldn’t load this example. Reload the page to try again."
+              : "Loading source…"}
+          </span>
+        }
+      >
+        {(sources) => <Snippet {...p} sources={sources()} />}
+      </Show>
+    </details>
+  );
+}
+function Snippet(p: SourceProps & { sources: Record<string, string> }) {
   const [host, choose] = createSignal<"Solid" | "React" | "Vue">("Solid");
-  const code = () => ({ ...hostExamples, Solid: p.code })[host()];
+  const code = () => p.sources[host() === "Solid" ? p.name : host()];
   const action = () =>
     host() === "Solid" && !p.summary ? "Copy JSX" : "Copy TypeScript";
   let block!: HTMLPreElement;
@@ -584,8 +606,7 @@ function Source(p: {
     if (block.isConnected) timer = window.setTimeout(() => setStatus(""), 3500);
   }
   return (
-    <details class="kit-code">
-      <summary>{p.summary ?? "Source"}</summary>
+    <>
       <Show when={p.hosts}>
         <div role="group" aria-label="Example framework" class="op-row">
           <For each={["Solid", "React", "Vue"] as const}>
@@ -618,7 +639,7 @@ function Source(p: {
       <pre ref={block} tabIndex={0}>
         <code>{code()}</code>
       </pre>
-    </details>
+    </>
   );
 }
 
@@ -700,12 +721,8 @@ function Guide() {
         Surface, Button and the four data views. Both examples link a graph and
         timeline to the same selected step.
       </p>
-      <Source
-        name="React"
-        summary="React 19 example"
-        code={hostExamples.React}
-      />
-      <Source name="Vue" summary="Vue 3.5 example" code={hostExamples.Vue} />
+      <Source name="React" summary="React 19 example" />
+      <Source name="Vue" summary="Vue 3.5 example" />
       <h2>Offline use and notifications</h2>
       <p>
         Open the bell or search for Notifications with ⌘K. Save the preview

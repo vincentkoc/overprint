@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Heatmaps and waterfalls compute the peak and selected span once per update. Network graphs reuse their layout until orientation or graph inputs change.
+- Charts build data tables on first expansion and update only the affected cursor markers. The dashboard now totals both reporting periods in one pass.
+- The command palette creates options when opened. The kitchen sink loads code on first use and keeps it available offline.
+- Smaller styles and library bundles retain tree shaking for Solid, React and Vue. The token CLI loads the TSX compiler only for Solid builds.
+- Compressed all twelve preview images without changing their pixels.
 - Kept the small-screen overview controls aligned when selecting recent jobs or filtering to an empty queue.
 - Added short transitions for table highlights, sorting, new results, batch controls, popovers, toasts, chart tables and replies. Reduced motion skips these effects.
 - Tooltips wait 280 ms on pointer hover, open immediately on focus or activation and dismiss on Escape even before the delay finishes.
@@ -86,6 +91,7 @@
 - The design plugin now generates square samples for every palette.
 - Removed pill shapes and rounded panels from the showcase, dashboard and kitchen sink in both densities.
 - Switched controls, badges and overlays to square edges. The radius scale is still available for custom artwork.
+
 ## 0.1.0 · 16 December 2026
 
 - Set local editor, line ending, formatting and runtime defaults for contributors.

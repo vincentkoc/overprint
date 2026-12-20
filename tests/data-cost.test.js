@@ -1,0 +1,138 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { chromium } from "playwright";
+
+async function dataPage(t) {
+  const browser = await chromium.launch({ channel: "chromium" });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const { outputFiles } = await build({
+    stdin: {
+      contents: `
+      import { render } from 'solid-js/web';
+      import { createComponent, createSignal } from 'solid-js';
+      import { Heatmap, TraceWaterfall, NetworkGraph } from '@vincentkoc/overprint/solid';
+      window.ui = {render, createComponent, createSignal, Heatmap, TraceWaterfall, NetworkGraph};
+    `,
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    write: false,
+    platform: "browser",
+  });
+  await page.addScriptTag({ content: outputFiles[0].text });
+  return page;
+}
+
+test("heatmap scaling and waterfall selection read data linearly", async (t) => {
+  const page = await dataPage(t);
+  const n = 160;
+  // Count property reads instead of depending on wall time or machine load.
+  const result = await page.evaluate((n) => {
+    const { render, createComponent, createSignal, Heatmap, TraceWaterfall } =
+      window.ui;
+    let values = 0,
+      ids = 0;
+    const samples = Array.from({ length: n }, (_, i) => ({
+      label: "step " + i,
+      start: i,
+      duration: 1,
+      get value() {
+        values++;
+        return i;
+      },
+      get id() {
+        ids++;
+        return String(i);
+      },
+    }));
+    const [points, set] = createSignal(samples);
+    const [active, select] = createSignal(String(n - 1));
+    const dispose = render(
+      () => [
+        createComponent(Heatmap, {
+          label: "Count",
+          unit: "steps",
+          get points() {
+            return points();
+          },
+        }),
+        createComponent(TraceWaterfall, {
+          label: "Time",
+          get spans() {
+            return points();
+          },
+          get value() {
+            return active();
+          },
+        }),
+      ],
+      document.body,
+    );
+    const setup = { values, ids };
+    ids = 0;
+    select(String(n - 2));
+    const changed = ids;
+    const selected = () =>
+      document.querySelector("[aria-pressed=true] span").textContent;
+    const label = selected();
+    set(samples.slice(0, 4));
+    const fallback = selected();
+    const peak = document.querySelector(".op-heat span:last-child").style
+      .borderColor;
+    dispose();
+    return { setup, changed, label, fallback, peak };
+  }, n);
+  assert.equal(result.label, "step 158");
+  assert.equal(result.fallback, "step 0");
+  assert.match(result.peak, /100%/);
+  assert.ok(result.setup.values <= 5 * n, JSON.stringify(result));
+  assert.ok(
+    result.setup.ids <= 5 * n && result.changed <= 5 * n,
+    JSON.stringify(result),
+  );
+});
+
+test("resizing a graph scales it without revisiting edges until orientation changes", async (t) => {
+  const page = await dataPage(t);
+  await page.evaluate(() => {
+    const { render, createComponent, NetworkGraph } = window.ui;
+    const nodes = ["A", "B", "C", "D"].map((id) => ({ id, label: id }));
+    window.reads = 0;
+    const edges = nodes.slice(1).map(({ id }, i) => ({
+      get from() {
+        window.reads++;
+        return nodes[i].id;
+      },
+      to: id,
+    }));
+    render(
+      () => createComponent(NetworkGraph, { nodes, edges, label: "Flow" }),
+      document.body,
+    );
+  });
+  const resize = async (width) =>
+    page.locator(".op-net-viewport").evaluate((view, width) => {
+      view.style.width = width + "px";
+    }, width);
+  const fit = async (width) =>
+    page.waitForFunction(
+      (width) =>
+        parseFloat(document.querySelector(".op-net-size").style.width) ===
+        width,
+      width,
+    );
+  await resize(640);
+  await fit(640);
+  const reads = await page.evaluate(() => window.reads);
+  await resize(590);
+  await fit(590);
+  assert.equal(await page.evaluate(() => window.reads), reads);
+  await resize(420);
+  await page.waitForFunction(() => {
+    const [a, b] = document.querySelectorAll(".op-node");
+    return a.style.left === b.style.left && a.style.top !== b.style.top;
+  });
+  assert.ok((await page.evaluate(() => window.reads)) > reads);
+});

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { transformSync } from "@babel/core";
-import solid from "babel-preset-solid";
-import typescript from "@babel/preset-typescript";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
 
 const base = JSON.parse(
   readFileSync(new URL("../tokens.json", import.meta.url), "utf8"),
@@ -104,6 +104,10 @@ export function compileTokens(source = base) {
   return css.join("\n") + "\n";
 }
 export function compileSolid(source, filename = "entry.tsx") {
+  // Keep token-only invocations independent of the TSX compiler's startup cost.
+  const { transformSync } = require("@babel/core");
+  const solid = require("babel-preset-solid");
+  const typescript = require("@babel/preset-typescript").default;
   return (
     transformSync(source, {
       filename,
@@ -113,7 +117,8 @@ export function compileSolid(source, filename = "entry.tsx") {
         [solid, { generate: "dom" }],
         [typescript, { allExtensions: true, isTSX: true }],
       ],
-      comments: false,
+      // Solid marks lazy DOM templates as pure so a downstream bundler can drop unused views.
+      shouldPrintComment: (text) => /^\s*[#@]__PURE__\s*$/.test(text),
       sourceMaps: false,
     }).code + "\n"
   );
