@@ -2,7 +2,6 @@
 
 ## Unreleased
 
-- Reworked the README around the local Proof room demo, with a gallery banner and seven translations.
 - Kept the small-screen overview controls aligned when selecting recent jobs or filtering to an empty queue.
 - Added short transitions for table highlights, sorting, new results, batch controls, popovers, toasts, chart tables and replies. Reduced motion skips these effects.
 - Tooltips wait 280 ms on pointer hover, open immediately on focus or activation and dismiss on Escape even before the delay finishes.
@@ -21,6 +20,7 @@
 - Opened up letter spacing on the showcase covers and removed the competing active colour on the Lab link.
 - Chart keeps the selected point round, comparison markers square and line weights steady from phone to desktop. Isolated readings remain visible across gaps.
 - Softened the paper texture across themes and dialogs to keep small type and fine lines clear.
+- Reworked the README around the local Proof room demo, with a gallery banner and seven translations.
 
 ## 0.3.0 · 16 December 2026
 
