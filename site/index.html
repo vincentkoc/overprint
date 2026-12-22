@@ -27,7 +27,7 @@
     <link rel="modulepreload" href="./shared.js" />
     <script>
       // Discover the lazy route alongside the entry module on a direct visit.
-      if (location.hash === "#components") {
+      if (location.hash === "#components" || location.hash === "#blackbox") {
         const link = document.createElement("link");
         link.rel = "modulepreload";
         link.href = "./catalogue.js";
