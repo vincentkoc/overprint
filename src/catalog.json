@@ -308,7 +308,7 @@
   {
     "name": "RelationshipGraph",
     "group": "Workspace",
-    "usage": "Explore a small network of shared projects. Select a name with Enter, read its links or switch to Matrix for exact weights. A dash means no link.",
+    "usage": "Explore a small network of shared projects. Select a name with Enter, read its links or switch to Matrix for exact weights. A dash means no link. For a network of personal introductions, see Omotenashi.",
     "example": "<RelationshipGraph label=\"Print exchange\" value={choice()} onChange={setChoice} nodes={[{id:\"a\",label:\"Fold\",subtitle:\"Book arts\"},{id:\"b\",label:\"Dot\",subtitle:\"Screen print\"},{id:\"c\",label:\"Loop\"},{id:\"d\",label:\"Kiln\"},{id:\"e\",label:\"Palm\"},{id:\"f\",label:\"Leaf\"}]} edges={[{from:\"a\",to:\"b\",label:\"Posters\",weight:8},{from:\"a\",to:\"d\",label:\"Cases\",weight:5},{from:\"c\",to:\"a\",label:\"Editions\",weight:12},{from:\"e\",to:\"a\",label:\"Covers\",weight:6},{from:\"c\",to:\"b\",label:\"Proofs\",weight:0},{from:\"f\",to:\"e\",label:\"Plates\",weight:3}]}/>"
   }
 ]

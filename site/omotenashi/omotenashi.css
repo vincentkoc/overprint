@@ -1,0 +1,709 @@
+@font-face {
+  font-family: OmSerif;
+  src: url(./instrument-serif.woff2) format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: OmSerif;
+  src: url(./instrument-serif-italic.woff2) format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: OmMincho;
+  src: url(./noto-serif-jp.woff2) format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--op-paper);
+  color: var(--op-ink);
+}
+
+.om-app-frame {
+  min-height: 100dvh;
+  max-width: var(--op-measure-1);
+  margin: 0 auto;
+  padding: var(--op-space-3) clamp(12px, 2.5vw, 32px) var(--op-space-7);
+  display: grid;
+  gap: var(--op-space-4);
+  align-content: start;
+}
+
+.om-skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 900;
+  padding: 8px 14px;
+  background: var(--op-primary);
+  color: var(--op-on-primary);
+  text-decoration: none;
+}
+.om-skip:focus {
+  left: 12px;
+}
+
+.om-mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--op-space-3) var(--op-space-5);
+  padding-bottom: var(--op-space-3);
+  border-bottom: 1px solid var(--op-rule);
+}
+
+.om-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--op-space-3);
+}
+
+.om-mark {
+  font-family: OmMincho, serif;
+  font-size: 38px;
+  line-height: 1;
+  position: relative;
+  display: inline-block;
+  color: var(--op-ink);
+}
+
+.om-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--op-orange);
+  position: absolute;
+  right: -4px;
+  bottom: 2px;
+}
+
+.om-brand-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.om-brand-name {
+  font-family: OmSerif, OmMincho, Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.om-controls-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--op-space-2) var(--op-space-3);
+}
+
+.om-seg-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+.om-seg-group .op-button + .op-button {
+  margin-left: -1px;
+}
+
+.om-toggles,
+.om-appearance-desktop {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--op-space-3);
+}
+
+.om-appearance-mobile {
+  display: none;
+}
+
+.om-main {
+  min-width: 0;
+  outline: none;
+}
+
+.om-view-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--op-space-3);
+  padding-bottom: var(--op-space-2);
+  border-bottom: 1px solid var(--op-rule);
+}
+
+.om-h1 {
+  margin: 2px 0 0;
+  font-family: OmSerif, var(--op-sans);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.om-jump-box {
+  min-width: min(100%, 260px);
+  flex: 0 1 300px;
+}
+
+.om-desk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--op-grid-gap);
+  align-items: start;
+}
+
+.om-desk-grid:has(.om-print-pair-wrap) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.om-network-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: var(--op-grid-gap);
+  align-items: start;
+}
+
+@media (min-width: 961px) {
+  .om-network-grid .op-orbit {
+    max-height: none;
+  }
+  .om-network-grid .op-orbit > div {
+    --op-span: 520px !important;
+    margin: 46px 56px;
+  }
+}
+
+.om-mesh-stats {
+  display: grid;
+  gap: 6px;
+  padding: var(--op-space-2) var(--op-space-3);
+  border: 1px solid var(--op-rule);
+  background: var(--op-paper);
+}
+
+.om-path-line {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.om-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--op-space-3);
+}
+
+@media (max-width: 600px) {
+  .om-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.om-manage-list {
+  display: grid;
+  border-top: 1px solid var(--op-rule);
+}
+
+.om-manage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--op-space-2);
+  padding: var(--op-space-1) 0;
+  border-bottom: 1px solid var(--op-rule);
+}
+
+.om-danger-zone {
+  display: grid;
+  gap: var(--op-space-2);
+  padding-top: var(--op-space-2);
+  border-top: 1px solid var(--op-rule);
+}
+
+.om-hop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--op-space-2);
+}
+
+.om-chip-pair {
+  display: inline-flex;
+  align-items: center;
+}
+.om-chip-pair .op-button + .op-button {
+  margin-left: -1px;
+}
+
+@media (max-width: 960px) {
+  .om-desk-grid,
+  .om-network-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.om-stage-wrap,
+.om-print-pair-wrap {
+  display: grid;
+  gap: var(--op-space-3);
+  min-width: 0;
+}
+
+.om-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--op-space-2);
+  color: var(--op-muted);
+}
+
+/* Desk uses pure Overprint well token so mono has zero chroma */
+.om-desk {
+  background: var(--op-well);
+  border: 1px solid var(--op-rule);
+  padding: clamp(14px, 3.6vw, 40px);
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.om-mobile-readout {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .om-mobile-readout {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--op-space-1) var(--op-space-3);
+    margin: 0;
+    font: 14px/1.45 var(--op-sans);
+  }
+  .om-mobile-readout dt {
+    font-size: 13px;
+    color: var(--op-muted);
+  }
+  .om-mobile-readout dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Physical 91 x 55 mm meishi aspect ratio stays invariant across densities */
+.om-card-shell {
+  width: min(100%, 520px);
+  aspect-ratio: 91 / 55;
+  container-type: inline-size;
+  position: relative;
+  background: var(--op-panel);
+  border: 1px solid var(--op-edge);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+  transition:
+    transform var(--op-motion-1) ease,
+    border-color var(--op-motion-0) ease;
+}
+
+.om-card-shell.om-flipped {
+  border-color: var(--op-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .om-card-shell {
+    transition: none;
+  }
+}
+[data-motion="reduce"] .om-card-shell {
+  transition: none;
+}
+
+.om-card-face {
+  position: absolute;
+  inset: 0;
+  padding: 7.5cqw 8cqw;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 3cqw;
+  color: var(--op-ink);
+  overflow: hidden;
+}
+
+.om-front-head,
+.om-back-head,
+.om-back-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3cqw;
+  min-width: 0;
+}
+
+.om-imprint {
+  font-family: var(--op-mono);
+  font-size: min(2.25cqw, 12px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--op-muted);
+  overflow-wrap: anywhere;
+}
+
+.om-front[lang="ja"] .om-imprint {
+  font-family: OmMincho, var(--op-sans);
+  text-transform: none;
+  letter-spacing: 0.05em;
+}
+
+.om-lang-tag {
+  font-size: min(2.1cqw, 11px);
+  color: var(--op-muted);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.om-front-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4cqw;
+  min-width: 0;
+}
+
+.om-person-block {
+  min-width: 0;
+  display: grid;
+  gap: 1.2cqw;
+}
+
+.om-kana {
+  font-family: OmMincho, var(--op-sans);
+  font-size: min(2.3cqw, 11.5px);
+  letter-spacing: 0.12em;
+  color: var(--op-muted);
+}
+
+.om-person-name {
+  font-family: OmSerif, OmMincho, Georgia, serif;
+  font-size: min(8.2cqw, 40px);
+  overflow-wrap: anywhere;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  color: var(--op-ink);
+}
+
+.om-front[lang="ja"] .om-person-name {
+  font-family: OmMincho, serif;
+  /* Leave room for 13 full-width glyphs beside the emblem. */
+  font-size: min(4.7cqw, 24px);
+  letter-spacing: 0.04em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.om-person-role {
+  font-size: min(2.85cqw, 14px);
+  color: var(--op-muted);
+  line-height: 1.25;
+}
+
+.om-emblem {
+  width: min(17cqw, 84px);
+  height: min(17cqw, 84px);
+  flex-shrink: 0;
+}
+
+.om-front-foot {
+  display: grid;
+  gap: 0.6cqw;
+  min-width: 0;
+  border-top: 1px solid var(--op-rule);
+  padding-top: 2.5cqw;
+  font-family: var(--op-mono);
+  font-size: min(2.65cqw, 13px);
+  line-height: 1.25;
+  color: var(--op-muted);
+  overflow-wrap: anywhere;
+}
+
+.om-contact-line {
+  color: var(--op-ink);
+}
+
+.om-back-head {
+  border-bottom: 1px solid var(--op-rule);
+  padding-bottom: 2.2cqw;
+  color: var(--op-muted);
+}
+.om-back-head .op-meta {
+  font-size: clamp(8.5px, 2.15cqw, 11px);
+}
+
+.om-back-body {
+  display: grid;
+  align-content: center;
+  min-height: 0;
+}
+
+.om-note-quote {
+  margin: 0;
+  font-family: OmSerif, OmMincho, Georgia, serif;
+  font-style: italic;
+  font-size: clamp(13px, 4.1cqw, 20px);
+  line-height: 1.38;
+  color: var(--op-ink);
+}
+
+.om-back[lang="ja"] .om-note-quote {
+  font-family: OmMincho, serif;
+  font-style: normal;
+  font-size: clamp(11.5px, 3.4cqw, 16px);
+  line-height: 1.55;
+}
+
+.om-empty-note {
+  margin: 0;
+  font-size: clamp(11px, 3cqw, 14px);
+  color: var(--op-muted);
+  line-height: 1.45;
+}
+
+.om-back-foot {
+  border-top: 1px solid var(--op-rule);
+  padding-top: 2.2cqw;
+  font-size: clamp(9.5px, 2.35cqw, 12px);
+  color: var(--op-muted);
+}
+
+.om-back-place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.om-inline-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--op-action);
+  font: 500 clamp(9.5px, 2.35cqw, 12px)/1.2 var(--op-mono);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.om-contact-list {
+  display: grid;
+  border-top: 1px solid var(--op-rule);
+}
+
+.om-contact-row {
+  width: 100%;
+  min-height: max(var(--op-hit), 48px);
+  padding: var(--op-space-2) var(--op-space-3);
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--op-space-2);
+  text-align: left;
+  background: var(--op-panel);
+  border: none;
+  border-bottom: 1px solid var(--op-rule);
+  color: var(--op-ink);
+}
+
+.om-contact-row:hover {
+  background: var(--op-highlight);
+}
+
+.om-contact-row[aria-pressed="true"] {
+  background: var(--op-highlight);
+  box-shadow: inset 3px 0 0 var(--op-action);
+}
+
+.om-row-idx {
+  color: var(--op-muted);
+}
+
+.om-row-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.om-table-person {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+.om-table-person:hover {
+  color: var(--op-action);
+}
+
+.om-muted-copy {
+  margin: 0;
+  color: var(--op-muted);
+}
+
+.om-dossier-lead {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.om-notes-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: var(--op-space-2);
+}
+
+.om-mesh-note {
+  margin: 0;
+  padding: var(--op-space-2) var(--op-space-3);
+  background: var(--op-well);
+  border-left: 2px solid var(--op-action);
+  font-family: OmSerif, OmMincho, Georgia, serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.om-hop-list {
+  display: grid;
+  border-top: 1px solid var(--op-rule);
+}
+
+.om-hop-row {
+  width: 100%;
+  min-height: max(var(--op-hit), 36px);
+  padding: var(--op-space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--op-space-2);
+  text-align: left;
+  background: var(--op-panel);
+  border: none;
+  border-bottom: 1px solid var(--op-rule);
+  color: var(--op-ink);
+}
+.om-hop-row:hover {
+  background: var(--op-highlight);
+}
+.om-hop-label {
+  color: var(--op-muted);
+}
+
+.om-print-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--op-space-4);
+  background: var(--op-well);
+  border: 1px solid var(--op-rule);
+  padding: clamp(12px, 3vw, 28px);
+}
+
+.om-print-slot {
+  width: 100%;
+  aspect-ratio: 91 / 55;
+  container-type: inline-size;
+  position: relative;
+  background: var(--op-panel);
+  border: 1px solid var(--op-edge);
+}
+
+.om-print-only {
+  display: none;
+}
+.om-print-only,
+.om-print-only * {
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .om-mast {
+    gap: var(--op-space-2);
+  }
+  .om-controls-strip {
+    width: 100%;
+  }
+  .om-appearance-desktop {
+    display: none;
+  }
+  .om-appearance-mobile {
+    display: block;
+    width: 100%;
+  }
+  .om-seg-group .op-button {
+    min-height: 36px;
+    padding: 4px 9px;
+  }
+  .om-contact-row {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .om-row-badges {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}
+
+@media (forced-colors: active) {
+  .om-card-shell,
+  .om-print-slot {
+    box-shadow: none;
+    border: 1px solid var(--op-ink);
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  .om-screen-only,
+  .om-mobile-readout {
+    display: none !important;
+  }
+  .om-print-only {
+    display: block !important;
+  }
+  .om-print-only .om-stage-meta {
+    display: none !important;
+  }
+  .om-print-only .om-print-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8mm;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .om-print-only .om-print-slot {
+    box-sizing: border-box;
+    width: 91mm;
+    height: 55mm;
+    aspect-ratio: auto;
+    flex: 0 0 91mm;
+    break-inside: avoid;
+    background: var(--op-panel);
+    color: var(--op-ink);
+    border: 0.25mm solid var(--op-ink);
+    box-shadow: none;
+  }
+}

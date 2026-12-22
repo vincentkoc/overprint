@@ -65,3 +65,11 @@ SOFTWARE.
 ### Palette credit
 
 Overprint Night takes colour inspiration from [Tokyo Night](https://github.com/folke/tokyonight.nvim/tree/main/lua/tokyonight/colors). The interface and sample artwork are original to Overprint.
+
+## Omotenashi demo fonts
+
+Instrument Serif (regular and italic) and a Japanese subset of Noto Serif CJK JP
+(© 2017–2024 Adobe) are distributed under the SIL Open Font License 1.1.
+See [Instrument Serif](site/omotenashi/fonts/instrumentserif-OFL.txt) and
+[Noto Serif](site/omotenashi/fonts/notoserifjp-OFL.txt). The Japanese subset
+covers the demo text; other characters use system fallback.

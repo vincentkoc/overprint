@@ -1,0 +1,31 @@
+{
+  "overprint-washi": {
+    "scheme": "light",
+    "colors": {
+      "paper": "#f5f2ec",
+      "panel": "#faf8f3",
+      "well": "#ebe6d8",
+      "ink": "#0e0e0d",
+      "muted": "#57534b",
+      "rule": "#d4cec0",
+      "edge": "#706b60",
+      "action": "#ad2e1a",
+      "on-action": "#faf8f3",
+      "danger": "#a62317",
+      "good": "#295e42",
+      "lilac": "#a07868",
+      "yellow": "#b09870",
+      "blue": "#6a8394",
+      "orange": "#d8442b",
+      "green": "#6c8a73",
+      "primary": "#0e0e0d",
+      "on-primary": "#f5f2ec",
+      "selected": "#0e0e0d",
+      "on-selected": "#f5f2ec",
+      "rail": "#f0ece2",
+      "highlight": "#e5dfd0",
+      "cyan": "#3b596a",
+      "violet": "#7a5446"
+    }
+  }
+}

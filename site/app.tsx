@@ -203,6 +203,12 @@ function App() {
       group: i < libraryStart ? "Workspace" : "Library",
       run: () => go(slug),
     })),
+    {
+      label: "Omotenashi",
+      keywords: "meishi address book business cards Japanese",
+      group: "Examples",
+      run: () => location.assign("./omotenashi.html"),
+    },
     ...demos.map((label, i) => ({
       label,
       group: "Examples",
@@ -598,6 +604,10 @@ function Guide() {
         periods and inspect the queue. Use the print drawer to inspect a record
         without losing the collection. Use the programme for selection, the
         player for a time-bound action and the catalogue for compact spacing.
+      </p>
+      <p>
+        Open <a href="./omotenashi.html">Omotenashi</a> to turn over a bilingual
+        business card. Compare its personal note with the public print pair.
       </p>
       <h2>Inspect an AI run</h2>
       <p>

@@ -3,7 +3,9 @@ import { createHash, hash as digest } from "node:crypto";
 import { brotliCompressSync } from "node:zlib";
 import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
-import { compileSolid } from "../src/compiler/index.js";
+import tokens from "../src/tokens.json" with { type: "json" };
+import washi from "../site/omotenashi/washi.json" with { type: "json" };
+import { compileTokens, compileSolid } from "../src/compiler/index.js";
 import rows from "../src/catalog.json" with { type: "json" };
 import { resolve } from "node:path";
 import { sources, display } from "./examples.js";
@@ -60,7 +62,28 @@ await build({
   outdir: "dist",
   minify: true,
 });
-const pages = ["index.html", "native.html"];
+// Keep the address book and its typefaces off the initial gallery request.
+await build({
+  entryPoints: ["site/omotenashi/main.tsx"],
+  bundle: true,
+  format: "esm",
+  plugins: [solidFiles],
+  outfile: "dist/omotenashi.js",
+  minify: true,
+});
+const fonts = [
+  "instrument-serif.woff2",
+  "instrument-serif-italic.woff2",
+  "noto-serif-jp.woff2",
+];
+for (const file of fonts)
+  await copyFile("site/omotenashi/fonts/" + file, "dist/" + file);
+await writeFile(
+  "dist/omotenashi.css",
+  compileTokens({ scale: tokens.scale, themes: washi }) +
+    (await readFile("site/omotenashi/omotenashi.css", "utf8")),
+);
+const pages = ["index.html", "native.html", "omotenashi.html"];
 const styles = ["site.css", "desk.css", "press.css", "lab.css"];
 await build({
   stdin: {
@@ -75,6 +98,9 @@ await build({
 for (const path of pages) await copyFile("site/" + path, "dist/" + path);
 const assets = [
   ...pages,
+  ...fonts,
+  "omotenashi.js",
+  "omotenashi.css",
   "site.css",
   "app.js",
   "shared.js",
