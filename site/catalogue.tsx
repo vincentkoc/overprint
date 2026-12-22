@@ -11,6 +11,7 @@ import {
 } from "./catalogue-state";
 import { Source } from "./source";
 import { RecordClub } from "./record-club";
+export { Blackbox } from "./blackbox";
 export default function Catalogue() {
   const visible = createMemo(() => {
     const term = query().trim().toLowerCase();

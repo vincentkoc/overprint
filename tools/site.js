@@ -61,7 +61,7 @@ await build({
   minify: true,
 });
 const pages = ["index.html", "native.html"];
-const styles = ["site.css", "desk.css", "press.css", "lab.css"];
+const styles = ["site.css", "desk.css", "press.css", "lab.css", "blackbox.css"];
 await build({
   stdin: {
     contents: styles.map((name) => `@import "./${name}";`).join("\n"),
