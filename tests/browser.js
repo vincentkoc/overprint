@@ -62,7 +62,11 @@ try {
     for (const issue of issues) errors.add(label + " " + issue);
   }
   async function snapshot(name, mono) {
-    const bytes = await page.screenshot({ animations: "disabled" });
+    const frame =
+      name === "context-answer" || name === "context-validation"
+        ? page.locator(".cs-grid")
+        : page;
+    const bytes = await frame.screenshot({ animations: "disabled" });
     const { width, height, data } = PNG.sync.read(bytes);
     if (mono) {
       let count = 0;
@@ -126,6 +130,7 @@ try {
         "activity",
         "lab",
         "proof",
+        "context",
       ].entries()) {
         await page.goto(url + "#" + slug);
         await ready();
@@ -138,11 +143,51 @@ try {
         const sample =
           ["Pop", "Mono", "Night"][j] === theme ||
           (theme === "Night" && (slug === "admin" || slug === "proof")) ||
-          (theme === "Pop" && slug === "lab")
+          (theme === "Pop" && (slug === "lab" || slug === "context"))
             ? (width === 390 ? "mobile-" : "") + slug
             : null;
         if (sample || theme === "Mono")
           await snapshot(sample, theme === "Mono");
+        if (sample === "context") {
+          await button("Compact & test").click();
+          await page.mouse.move(0, 0);
+          await audit(label + " automatic recovery");
+          await snapshot("context-recovery", false);
+          await button("Focus on task").click();
+          await page.mouse.move(0, 0);
+          await audit(label + " task focus");
+          await snapshot("context-focus", false);
+          await page
+            .locator(".cs-key button")
+            .filter({ hasText: "Documents" })
+            .click();
+          await page.locator(".cs-follow summary").click();
+          await button("Test short repair").click();
+          assert.match(
+            await page.locator(".cs-follow").innerText(),
+            /Rolled back/,
+          );
+          await page.mouse.move(0, 0);
+          await page
+            .locator(".cs-grid")
+            .evaluate((grid) => grid.scrollIntoView());
+          await audit(label + " closing passage");
+          await snapshot("context-answer", false);
+          await button("Make room · Full window").click();
+          await button("Recover & retest").click();
+          await audit(label + " answer recovery");
+          await button("Validate fresh question").click();
+          await page.mouse.move(0, 0);
+          await page
+            .locator(".cs-grid")
+            .evaluate((grid) => grid.scrollIntoView());
+          await audit(label + " fresh question");
+          await snapshot("context-validation", false);
+          assert.match(
+            await page.locator(".cs-follow").innerText(),
+            /Retest passed/,
+          );
+        }
       }
       console.log("Checked", width, theme);
     }
@@ -671,7 +716,7 @@ try {
   await audit("native");
   assert.deepEqual([...errors], []);
   console.log(
-    "96 default views, 8 Press views, layout comparison, native page, snapshots, scope, navigation, audio, focus and state passed",
+    "104 default views, 8 Press views, layout comparison, native page, snapshots, scope, navigation, audio, focus and state passed",
   );
 } finally {
   await browser?.close();
