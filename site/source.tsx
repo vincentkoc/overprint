@@ -30,10 +30,10 @@ export function Source(p: SourceProps) {
   );
 }
 function Snippet(p: SourceProps & { sources: Record<string, string> }) {
-  const [host, choose] = createSignal<"Solid" | "React" | "Vue">("Solid");
+  const [host, choose] = createSignal<"Solid" | "React" | "Vue" | "Svelte">("Solid");
   const code = () => p.sources[host() === "Solid" ? p.name : host()];
   const action = () =>
-    host() === "Solid" && !p.summary ? "Copy JSX" : "Copy TypeScript";
+    host() === "Solid" && !p.summary ? "Copy JSX" : host() === "Svelte" || p.name === "Svelte" ? "Copy Svelte" : "Copy TypeScript";
   let block!: HTMLPreElement;
   const [status, setStatus] = createSignal("");
   let timer: number | undefined;
@@ -55,7 +55,7 @@ function Snippet(p: SourceProps & { sources: Record<string, string> }) {
     <>
       <Show when={p.hosts}>
         <div role="group" aria-label="Example framework" class="op-row">
-          <For each={["Solid", "React", "Vue"] as const}>
+          <For each={["Solid", "React", "Vue", "Svelte"] as const}>
             {(name) => (
               <Button
                 aria-pressed={host() === name}

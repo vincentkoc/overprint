@@ -1,15 +1,32 @@
+import { readFile } from "node:fs/promises";
 import { build } from "esbuild";
+import { compile as compileSvelte } from "svelte/compiler";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
+function sveltePlugin(generate = "client") {
+  return {
+    name: "svelte-" + generate,
+    setup(b) {
+      b.onLoad({ filter: /\.svelte$/ }, async (args) => ({
+        contents: compileSvelte(await readFile(args.path, "utf8"), { filename: args.path, generate }).js
+            .code,
+          loader: "js",
+      }));
+    },
+  };
+}
+
 export async function checkHost(name, setup) {
+  const ext = name === "svelte" ? "svelte" : "ts";
   const bundle = await build({
     stdin: {
-      contents: `import App from "./site/hosts/${name}.ts";${setup}`,
+      contents: "import App from \"./site/hosts/" + name + "." + ext + "\";" + setup,
       resolveDir: process.cwd(),
     },
     // The consumer loads the real package stylesheet with addStyleTag below.
     loader: { ".css": "empty" },
+    plugins: name === "svelte" ? [sveltePlugin("client")] : [],
     define: {
       "process.env.NODE_ENV": '"development"',
       __VUE_OPTIONS_API__: "true",
@@ -23,13 +40,13 @@ export async function checkHost(name, setup) {
   });
   const inputs = Object.keys(bundle.metafile.inputs);
   assert.ok(inputs.includes("dist/library/" + name + ".js"));
-  assert.ok(
-    !inputs.some((x) =>
-      x.includes(
-        name === "react" ? "node_modules/vue/" : "node_modules/react/",
-      ),
-    ),
-  );
+  for (const other of ["react", "vue", "svelte"]) {
+    if (other === name) continue;
+    assert.ok(
+      !inputs.some((x) => x.includes("node_modules/" + other + "/")),
+      name + " should not bundle " + other,
+    );
+  }
   const browser = await chromium.launch({ channel: "chromium" });
   try {
     const page = await browser.newPage({ reducedMotion: "reduce" });

@@ -4,6 +4,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { compile as compileSvelte } from "svelte/compiler";
 import { chromium } from "playwright";
 
 // One synthetic view per host. The server and the browser bundle the same module.
@@ -53,6 +54,15 @@ export const html = () => renderToString(createSSRApp(App));`,
 import { createSSRApp } from "vue";
 createSSRApp(App).mount("main");`,
   },
+  svelte: {
+    module: (generate) =>
+      compileSvelte(
+        "<script>\n  import { Surface, Button, NetworkGraph } from \"@vincentkoc/overprint/svelte\";\n  const nodes = [{ id: \"a\", label: \"Read\" }, { id: \"b\", label: \"Write\" }];\n  const edges = [{ from: \"a\", to: \"b\" }];\n  let value = $state(\"b\");\n  const onChange = (next) => (value = next);\n</script>\n<Surface theme=\"overprint-night\">\n  <Button onclick={() => onChange(\"a\")}>Restart</Button>\n  <NetworkGraph label=\"Flow\" {nodes} {edges} {value} {onChange} />\n</Surface>",
+        { filename: "App.svelte", generate },
+      ).js.code,
+    server: "\nimport { render } from \"svelte/server\";\nexport const html = () => render(App).body;",
+    client: "\nimport { hydrate } from \"svelte\";\nhydrate(App, { target: document.querySelector(\"main\") });",
+  },
 };
 
 const bundle = (contents, options) =>
@@ -67,8 +77,11 @@ const bundle = (contents, options) =>
 for (const [name, app] of Object.entries(apps)) {
   test(`the ${name} entry renders on a server and hydrates the data views in a browser`, async (t) => {
     const prefix = "import App from './app.js';";
-    const files = {
-      "app.js": app.module,
+    const serverFiles = {
+      "app.js": typeof app.module === "function" ? app.module("server") : app.module,
+    };
+    const clientFiles = {
+      "app.js": typeof app.module === "function" ? app.module("client") : app.module,
     };
     // Bundle for Node with packages left external, as a server framework would.
     const root = await mkdtemp(resolve("dist/server-"));
@@ -78,7 +91,7 @@ for (const [name, app] of Object.entries(apps)) {
         contents: prefix + app.server,
         resolveDir: root,
       },
-      plugins: [virtual(files)],
+      plugins: [virtual(serverFiles)],
       bundle: true,
       format: "esm",
       platform: "node",
@@ -97,7 +110,7 @@ for (const [name, app] of Object.entries(apps)) {
     assert.doesNotMatch(markup, /op-node/);
 
     const client = await bundle(prefix + app.client, {
-      plugins: [virtual(files)],
+      plugins: [virtual(clientFiles)],
       platform: "browser",
       define: {
         "process.env.NODE_ENV": '"development"',
