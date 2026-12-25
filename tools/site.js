@@ -5,7 +5,7 @@ import { copyFile, readFile, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { compileSolid } from "../src/compiler/index.js";
 import rows from "../src/catalog.json" with { type: "json" };
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import { sources, display } from "./examples.js";
 const snippets = {
   ...Object.fromEntries(rows.map(({ name }, i) => [name, display[i]])),
@@ -49,10 +49,16 @@ const plugin = {
     }));
   },
 };
-await build({
-  entryPoints: ["site/app.tsx", "site/catalogue.tsx"],
+const { metafile } = await build({
+  entryNames: "[name]",
+  metafile: true,
+  entryPoints: [
+    "site/app.tsx",
+    "site/catalogue.tsx",
+    "site/clearcoat/clearcoat.tsx",
+  ],
   splitting: true,
-  chunkNames: "shared",
+  chunkNames: "shared-[hash]",
   bundle: true,
   platform: "browser",
   format: "esm",
@@ -62,7 +68,13 @@ await build({
   minify: true,
 });
 const pages = ["index.html", "native.html"];
-const styles = ["site.css", "desk.css", "press.css", "lab.css"];
+const styles = [
+  "site.css",
+  "desk.css",
+  "press.css",
+  "lab.css",
+  "clearcoat.css",
+];
 await build({
   stdin: {
     contents: styles.map((name) => `@import "./${name}";`).join("\n"),
@@ -73,13 +85,22 @@ await build({
   outfile: "dist/site.css",
   minify: true,
 });
-for (const path of pages) await copyFile("site/" + path, "dist/" + path);
+// Preload only the app's static imports. Lazy entries belong to their routes.
+const preloads = metafile.outputs["dist/app.js"].imports
+  .filter((item) => item.kind === "import-statement" && !item.external)
+  .map(({ path }) => `<link rel="modulepreload" href="./${basename(path)}" />`);
+const index = await readFile("site/index.html", "utf8");
+await writeFile(
+  "dist/index.html",
+  index.replace("<!-- shared modules -->", preloads.join("\n    ")),
+);
+await copyFile("site/native.html", "dist/native.html");
+await copyFile("site/clearcoat/polisher.mp3", "dist/polisher.mp3");
 const assets = [
+  "polisher.mp3",
   ...pages,
   "site.css",
-  "app.js",
-  "shared.js",
-  "catalogue.js",
+  ...Object.keys(metafile.outputs).map((path) => basename(path)),
   "sources.js",
   "library/overprint.css",
   "library/geist.woff2",
@@ -93,7 +114,7 @@ const compressed = {};
 for (const path of assets) {
   const bytes = await readFile("dist/" + path);
   hash.update(path).update(bytes);
-  if (!path.endsWith(".woff2"))
+  if (!path.endsWith(".woff2") && !path.endsWith(".mp3"))
     compressed[digest("sha256", bytes)] =
       brotliCompressSync(bytes).toString("base64");
 }

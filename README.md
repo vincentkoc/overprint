@@ -30,7 +30,7 @@ Press **⌘K** or **Ctrl+K** to jump between examples, switch themes or toggle *
 
 Choose **Components → Conversation** for the Press console demo, where a four-step preflight links a graph, timeline, token budget, tool retry and operator approval. Choose **Components → Workspace** for the Record club demo. Try **Ink** and **Editorial** together, filter the sales table and use **Find artist** to open a network of shared credits. [Build your own catalogue](docs/guide.md#build-a-record-catalogue).
 
-## Six working examples
+## Seven working examples
 
 [![View Paper Studies: Daybreak, Afterimage and Tiled garden](docs/paper-studies.jpg)](docs/previews/showcase.png)
 
@@ -44,6 +44,7 @@ Open a name for the desktop screenshot, or use the last column for the phone vie
 | [Paper Studies](docs/previews/showcase.png) | Save a print and filter the collection. | [Pop](docs/previews/mobile-showcase.png) |
 | [Side B](docs/previews/records.png) | Play a four-second synthesised track preview. | [Mono](docs/previews/mobile-records.png) |
 | [Open Studio](docs/previews/workshops.png) | Filter workshops and add a session to your day. | [Night](docs/previews/mobile-workshops.png) |
+| [Clearcoat](docs/previews/clearcoat.png) | Polish the swirls out of a car. Choose **Cut** and drag across the paint, then select the trunk and find out why it reads so thick. | [Pop](docs/previews/mobile-clearcoat.png) |
 
 <details>
 <summary>Compare layouts, export jobs and work offline</summary>

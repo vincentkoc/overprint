@@ -47,6 +47,9 @@ import { Dashboard } from "./dashboard";
 import { ProofRoom } from "./proof-room";
 import { Lab, CaptionStudy } from "./lab";
 const Catalogue = lazy(() => import("./catalogue"));
+const Clearcoat = lazy(async () => ({
+  default: (await import("./clearcoat/clearcoat")).Clearcoat,
+}));
 const names = ["Showcase", "Lab", "Admin", "Components", "Tokens", "Guide"];
 function Themes() {
   return (
@@ -66,7 +69,8 @@ function Themes() {
     </div>
   );
 }
-const demos = ["Paper Studies", "Side B", "Open Studio"];
+const demos = ["Paper Studies", "Side B", "Open Studio", "Clearcoat"];
+const demoSlugs = ["showcase", "records", "workshops", "clearcoat"];
 const themes = Object.keys(tokens.themes) as Theme[];
 // The comparison is URL-only and never overwrites normal preview preferences.
 const layout = () => new URLSearchParams(location.search).get("layout");
@@ -135,8 +139,7 @@ function App() {
   }
   const [page, setPage] = createSignal(location.hash.slice(1) || "showcase");
   const [commands, setCommands] = createSignal(false);
-  const index = () =>
-    Math.max(0, ["showcase", "records", "workshops"].indexOf(page()));
+  const index = () => Math.max(0, demoSlugs.indexOf(page()));
   const showcase = () =>
     !pages.some((n) => n.slug === page() && n.slug !== "showcase");
   createEffect(() => {
@@ -206,7 +209,7 @@ function App() {
     ...demos.map((label, i) => ({
       label,
       group: "Examples",
-      run: () => go(["showcase", "records", "workshops"][i]),
+      run: () => go(demoSlugs[i]),
     })),
     ...(["jobs", "admin"].includes(page())
       ? [{ label: "New job", group: "Actions", run: () => studio.edit() }]
@@ -439,7 +442,7 @@ function App() {
               <For each={demos}>
                 {(d, i) => (
                   <a
-                    href={"#" + ["showcase", "records", "workshops"][i()]}
+                    href={"#" + demoSlugs[i()]}
                     aria-current={index() === i() ? "page" : undefined}
                   >
                     <small>0{i() + 1}</small> {d}
@@ -461,6 +464,17 @@ function App() {
             </Match>
             <Match when={page() === "workshops"}>
               <Workshop />
+            </Match>
+            <Match when={page() === "clearcoat"}>
+              <ErrorBoundary
+                fallback={
+                  <p role="alert">Couldn’t load Clearcoat. Reload to retry.</p>
+                }
+              >
+                <Suspense fallback={<p role="status">Loading Clearcoat…</p>}>
+                  <Clearcoat />
+                </Suspense>
+              </ErrorBoundary>
             </Match>
           </Cases>
         </main>
