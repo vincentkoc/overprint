@@ -12,6 +12,7 @@ import {
 import { Source } from "./source";
 import { PressConsole } from "./press-console";
 import { RecordClub } from "./record-club";
+export { default as Papers } from "./papers";
 export default function Catalogue() {
   const visible = createMemo(() => {
     const term = query().trim().toLowerCase();

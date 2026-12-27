@@ -47,6 +47,9 @@ import { Dashboard } from "./dashboard";
 import { ProofRoom } from "./proof-room";
 import { Lab, CaptionStudy } from "./lab";
 const Catalogue = lazy(() => import("./catalogue"));
+const Papers = lazy(() =>
+  import("./catalogue").then((m) => ({ default: m.Papers })),
+);
 const names = ["Showcase", "Lab", "Admin", "Components", "Tokens", "Guide"];
 function Themes() {
   return (
@@ -355,6 +358,19 @@ function App() {
             </Match>
             <Match when={page() === "proof"}>
               <ProofRoom />
+            </Match>
+            <Match when={page() === "papers"}>
+              <ErrorBoundary
+                fallback={
+                  <p role="alert">
+                    Couldn’t load Papers. Check your connection and reload.
+                  </p>
+                }
+              >
+                <Suspense fallback={<p role="status">Loading Papers…</p>}>
+                  <Papers />
+                </Suspense>
+              </ErrorBoundary>
             </Match>
             <Match when={page() === "components"}>
               <section class="manual kitchen">

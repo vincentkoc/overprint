@@ -1,0 +1,334 @@
+.papers {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "title title"
+    "checks checks"
+    "source proof"
+    "log log";
+  align-items: start;
+}
+.papers > .page-title {
+  grid-area: title;
+}
+.papers-checks {
+  grid-area: checks;
+}
+.papers-source {
+  grid-area: source;
+}
+.papers-proof {
+  grid-area: proof;
+}
+.papers-log {
+  grid-area: log;
+}
+.papers .sheet {
+  display: grid;
+  gap: var(--op-space-3);
+  min-width: 0;
+  align-content: start;
+}
+/* Both panel headers are as tall as the Refresh button, so the Source and Proof headings line up. */
+.papers .sheet > .bar {
+  gap: var(--op-space-2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.papers :is(.papers-source, .papers-proof) > .bar {
+  min-height: var(--op-hit);
+}
+.papers-proof > .bar > .op-meta {
+  margin-inline-end: auto;
+}
+.papers .sheet > p,
+.papers-fix p,
+.papers-note {
+  margin: 0;
+}
+/* The log holds one short build, so it is never clipped. Its text matches the source lines. */
+.papers .papers-log pre.op-log {
+  max-height: none;
+  font: 12px/1.6 var(--op-mono);
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.papers-problems,
+.papers-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--op-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.papers-problems .op-button {
+  justify-content: start;
+  text-align: start;
+  white-space: normal;
+}
+.papers-where {
+  font: 500 var(--op-type-0) var(--op-mono);
+}
+.papers-state {
+  font: 500 var(--op-type-1) / 1.45 var(--op-sans);
+}
+/* Script moves focus here after a pointer click too, so the ring cannot wait for :focus-visible. */
+.op :is(.papers-state, .papers-refresh):focus {
+  outline: 3px solid var(--op-action);
+  outline-offset: 3px;
+}
+.papers-files button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--op-hit);
+  padding: 0 10px;
+  font: 500 var(--op-type-0) var(--op-mono);
+  color: var(--op-ink);
+  background: none;
+  border: 1px solid var(--op-rule);
+  cursor: pointer;
+}
+.papers-files button[aria-pressed="true"] {
+  background: var(--op-selected);
+  color: var(--op-on-selected);
+  border-color: var(--op-selected);
+}
+/* Line numbers come from the list. Long lines wrap so the page never scrolls sideways. */
+.papers-lines {
+  margin: 0;
+  padding: var(--op-space-2) 0;
+  list-style: none;
+  counter-reset: line;
+  font: 12px/1.6 var(--op-mono);
+  background: var(--op-well);
+  border: 1px solid var(--op-rule);
+}
+.papers-lines > li {
+  counter-increment: line;
+  display: grid;
+  grid-template-columns: 3.5ch minmax(0, 1fr);
+  column-gap: var(--op-space-2);
+  padding-inline-end: var(--op-space-2);
+}
+.papers-lines > li::before {
+  content: counter(line);
+  grid-row: 1 / span 3;
+  text-align: end;
+  color: var(--op-muted);
+  user-select: none;
+}
+.papers-lines > li > :not(.op-sr-only) {
+  grid-column: 2;
+}
+.papers-lines code {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.papers-lines > li[data-flag] {
+  box-shadow: inset 3px 0 0 currentColor;
+}
+.papers-lines > li[data-flag="warning"] {
+  color: var(--op-danger);
+  background: color-mix(in srgb, var(--op-danger) 10%, transparent);
+}
+.papers-lines > li[data-flag="changed"] {
+  background: color-mix(in srgb, var(--op-good) 10%, transparent);
+}
+.papers-lines > li[data-followed] {
+  font-weight: 600;
+}
+/* The line takes focus by script, so it shows a ring whatever the input. */
+.op .papers-lines > li:focus {
+  outline: 3px solid var(--op-action);
+  outline-offset: -3px;
+}
+.papers-fix {
+  display: grid;
+  gap: var(--op-space-2);
+  justify-items: start;
+  margin-block: var(--op-space-2);
+  padding: var(--op-space-3);
+  font: var(--op-type-1) / 1.45 var(--op-sans);
+  font-weight: 400;
+  color: var(--op-ink);
+  background: var(--op-panel);
+  border: 1px solid var(--op-rule);
+}
+.papers-fix code,
+.papers-note code {
+  font: 12px var(--op-mono);
+}
+/* Night and Ink give site code a dark block; inside the source it would hide the line 13 tint. */
+.op .papers .papers-lines code {
+  background: transparent;
+}
+.papers-fix > .op-button {
+  margin-block-start: var(--op-space-2);
+}
+.papers-diff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--op-space-2);
+  align-items: baseline;
+}
+.papers-diff > span {
+  font: var(--op-type-0) var(--op-mono);
+  text-transform: uppercase;
+  color: var(--op-muted);
+}
+.papers-diff del {
+  color: var(--op-danger);
+}
+.papers-diff ins {
+  text-decoration: underline 2px;
+  color: var(--op-good);
+}
+.papers-note {
+  font: var(--op-type-0) / 1.45 var(--op-sans);
+  color: var(--op-ink);
+}
+/* The proof sheet: trim marks sit in the bleed around a fixed-measure page. */
+.papers-sheet {
+  position: relative;
+  padding: 18px;
+  background: var(--op-well);
+  border: 1px solid var(--op-rule);
+}
+.papers-trim {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--op-ink);
+}
+.papers-trim[data-corner="tl"] {
+  top: 4px;
+  left: 4px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+.papers-trim[data-corner="tr"] {
+  top: 4px;
+  right: 4px;
+  border-left-width: 1px;
+  border-bottom-width: 1px;
+}
+.papers-trim[data-corner="bl"] {
+  bottom: 4px;
+  left: 4px;
+  border-right-width: 1px;
+  border-top-width: 1px;
+}
+.papers-trim[data-corner="br"] {
+  bottom: 4px;
+  right: 4px;
+  border-left-width: 1px;
+  border-top-width: 1px;
+}
+.papers-page {
+  max-width: 34em;
+  margin-inline: auto;
+  padding: clamp(var(--op-space-3), 5%, var(--op-space-6));
+  font: 14px/1.5 var(--op-sans);
+  color: var(--op-ink);
+  background: var(--op-panel);
+  box-shadow: 0 1px 0 var(--op-rule);
+  hyphens: auto;
+}
+.papers-page header {
+  margin-block-end: var(--op-space-4);
+  text-align: center;
+}
+.papers-page h3 {
+  margin: 0 0 var(--op-space-1);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.papers-page header p {
+  margin: 0;
+  font-style: italic;
+  text-align: center;
+}
+.papers-page h4 {
+  margin: var(--op-space-4) 0 var(--op-space-1);
+  font-size: 15px;
+  font-weight: 650;
+}
+.papers-page h4 span {
+  margin-inline-end: 0.8em;
+}
+.papers-page p {
+  margin: 0;
+  text-align: justify;
+  text-indent: 0;
+}
+.papers-ref[data-ref="unresolved"] {
+  padding: 0 2px;
+  font-weight: 700;
+  color: var(--op-danger);
+  background: none;
+  outline: 1px dashed currentColor;
+}
+.papers-ref[data-ref="resolved"] {
+  padding: 0 2px;
+  box-shadow: inset 0 -2px 0 var(--op-good);
+}
+.papers-page table {
+  margin: var(--op-space-4) auto 0;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  border-block: 1.5px solid var(--op-ink);
+}
+.papers-page caption {
+  padding-block-end: var(--op-space-2);
+  font-size: 13px;
+}
+.papers-page caption span {
+  font-weight: 600;
+}
+.papers-page thead {
+  border-block-end: 1px solid var(--op-ink);
+}
+.papers-page :is(th, td) {
+  padding: 3px 10px;
+  font-weight: 400;
+  text-align: end;
+}
+.papers-page :is(th[scope="row"], thead th:first-child) {
+  text-align: start;
+}
+.papers-page footer {
+  margin-block-start: var(--op-space-5);
+  text-align: center;
+  font-size: 12px;
+}
+@media (max-width: 1100px) {
+  .papers {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "checks" "source" "proof" "log";
+  }
+}
+/* A narrow measure leaves wide gaps in justified text; ragged text needs no hyphens. */
+@media (max-width: 600px) {
+  .papers-page {
+    hyphens: none;
+  }
+  .papers-page p {
+    text-align: start;
+  }
+}
+@media (forced-colors: active) {
+  .papers-files button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+  .papers-lines > li[data-flag] {
+    border-inline-start: 3px solid CanvasText;
+  }
+}
