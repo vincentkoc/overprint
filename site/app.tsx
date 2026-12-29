@@ -57,6 +57,10 @@ const ContextSurgeon = loadDemo(
   "context-demo.css",
 );
 const Papers = loadDemo(() => import("./papers"), "papers-demo.css");
+const Clearcoat = loadDemo(
+  async () => ({ default: (await import("./clearcoat/clearcoat")).Clearcoat }),
+  "clearcoat-demo.css",
+);
 const names = ["Showcase", "Lab", "Admin", "Components", "Tokens", "Guide"];
 function Themes() {
   return (
@@ -82,6 +86,7 @@ const demos = [
   { slug: "workshops", name: "Open Studio" },
   { slug: "blackbox", name: "BLACKBOX" },
   { slug: "context", name: "Context Surgeon" },
+  { slug: "clearcoat", name: "Clearcoat" },
 ];
 const themes = Object.keys(tokens.themes) as Theme[];
 // The comparison is URL-only and never overwrites normal preview preferences.
@@ -490,6 +495,17 @@ function App() {
             </Match>
             <Match when={page() === "workshops"}>
               <Workshop />
+            </Match>
+            <Match when={page() === "clearcoat"}>
+              <ErrorBoundary
+                fallback={
+                  <p role="alert">Couldn’t load Clearcoat. Reload to retry.</p>
+                }
+              >
+                <Suspense fallback={<p role="status">Loading Clearcoat…</p>}>
+                  <Clearcoat />
+                </Suspense>
+              </ErrorBoundary>
             </Match>
             <Match when={page() === "blackbox"}>
               <ErrorBoundary

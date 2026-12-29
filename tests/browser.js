@@ -133,6 +133,7 @@ try {
         "blackbox",
         "context",
         "papers",
+        "clearcoat",
       ].entries()) {
         await page.goto(url + "#" + slug);
         await ready();
@@ -145,7 +146,7 @@ try {
         const sample =
           ["Pop", "Mono", "Night"][j] === theme ||
           (theme === "Night" && (slug === "admin" || slug === "proof")) ||
-          (theme === "Pop" && (slug === "lab" || slug === "context"))
+          (theme === "Pop" && ["lab", "context", "clearcoat"].includes(slug))
             ? (width === 390 ? "mobile-" : "") + slug
             : null;
         if (sample || theme === "Mono")

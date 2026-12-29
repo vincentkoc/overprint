@@ -50,8 +50,13 @@ const plugin = {
   },
 };
 const { metafile } = await build({
+  entryNames: "[name]",
   metafile: true,
-  entryPoints: ["site/app.tsx", "site/catalogue.tsx"],
+  entryPoints: [
+    "site/app.tsx",
+    "site/catalogue.tsx",
+    "site/clearcoat/clearcoat.tsx",
+  ],
   splitting: true,
   chunkNames: "shared-[hash]",
   bundle: true,
@@ -85,8 +90,9 @@ if (demoStyles.length) {
     minify: true,
   });
 }
+// Preload only the app's static imports. Lazy entries belong to their routes.
 const preloads = metafile.outputs["dist/app.js"].imports
-  .filter(({ kind, external }) => kind === "import-statement" && !external)
+  .filter((item) => item.kind === "import-statement" && !item.external)
   .map(({ path }) => `<link rel="modulepreload" href="./${basename(path)}" />`);
 const index = await readFile("site/index.html", "utf8");
 await writeFile(
@@ -94,7 +100,9 @@ await writeFile(
   index.replace("<!-- shared modules -->", preloads.join("\n    ")),
 );
 await copyFile("site/native.html", "dist/native.html");
+await copyFile("site/clearcoat/polisher.mp3", "dist/polisher.mp3");
 const assets = [
+  "polisher.mp3",
   ...pages,
   "site.css",
   ...demoStyles,
@@ -112,7 +120,7 @@ const compressed = {};
 for (const path of assets) {
   const bytes = await readFile("dist/" + path);
   hash.update(path).update(bytes);
-  if (!path.endsWith(".woff2"))
+  if (!path.endsWith(".woff2") && !path.endsWith(".mp3"))
     compressed[digest("sha256", bytes)] =
       brotliCompressSync(bytes).toString("base64");
 }

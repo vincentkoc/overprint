@@ -105,6 +105,7 @@ test("cold mobile Lab loads its heading, styles and fonts within 134 KiB", async
       path,
     );
   assert.ok(!resources.some(([name]) => name === "/catalogue.js"));
+  assert.ok(!resources.some(([name]) => name === "/clearcoat.js"));
   const bytes = resources.reduce((sum, [, n]) => sum + n, 0);
   assert.ok(bytes <= 134 * 1024, JSON.stringify({ bytes, resources }));
 });
