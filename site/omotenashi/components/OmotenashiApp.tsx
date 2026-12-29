@@ -37,8 +37,6 @@ import {
   type Theme,
 } from "../../../src/solid";
 import {
-  DEMO_CONTACTS,
-  INTRODUCTION_EDGES,
   latestMeeting,
   meshMetrics,
   type Circle,
@@ -46,6 +44,13 @@ import {
   type IntroductionEdge,
   type MeetingEntry,
 } from "../data/contacts";
+import {
+  links,
+  readAddressBook,
+  seedAddressBook,
+  updateIntroduction,
+  writeAddressBook,
+} from "../data/address-book";
 import { MeishiCard, PrintPair, type CardLang } from "./MeishiCard";
 import { ContactDossier } from "./ContactDossier";
 import { ContactEditor } from "./ContactEditor";
@@ -60,7 +65,6 @@ const meshGroups = {
 type MeshScope = "all" | keyof typeof meshGroups;
 
 const PAGE_SIZE = 5;
-const STORAGE_KEY = "overprint:omotenashi:v1";
 
 const THEME_LIST: readonly { id: DemoTheme; label: string }[] = [
   { id: "overprint-washi", label: "Washi" },
@@ -75,48 +79,6 @@ const DENSITY_LIST: readonly { id: Density; label: string }[] = [
   { id: "comfortable", label: "Comfortable" },
   { id: "compact", label: "Compact" },
 ];
-
-function cloneSeedContacts(): DemoContact[] {
-  return DEMO_CONTACTS.map((c) => ({
-    ...c,
-    en: { ...c.en },
-    ja: c.ja ? { ...c.ja } : undefined,
-    dossierNotes: [...c.dossierNotes],
-    meetings: c.meetings.map((m) => ({ ...m })),
-  }));
-}
-
-function cloneSeedEdges(): IntroductionEdge[] {
-  return INTRODUCTION_EDGES.map((e) => ({ ...e }));
-}
-
-function loadInitialData(): {
-  contacts: DemoContact[];
-  edges: IntroductionEdge[];
-  modified: boolean;
-} {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as {
-        contacts?: DemoContact[];
-        edges?: IntroductionEdge[];
-      };
-      if (Array.isArray(parsed.contacts) && Array.isArray(parsed.edges)) {
-        return {
-          contacts: parsed.contacts,
-          edges: parsed.edges,
-          modified: true,
-        };
-      }
-    }
-  } catch {}
-  return {
-    contacts: cloneSeedContacts(),
-    edges: cloneSeedEdges(),
-    modified: false,
-  };
-}
 
 function isBuiltInTheme(t: DemoTheme): t is Theme {
   return t !== "overprint-washi";
@@ -138,10 +100,11 @@ function readInitialDensity(): Density {
 }
 
 export function OmotenashiApp() {
-  const initial = loadInitialData();
+  const initial = readAddressBook();
   const [contacts, setContacts] = createSignal<DemoContact[]>(initial.contacts);
   const [edges, setEdges] = createSignal<IntroductionEdge[]>(initial.edges);
   const [dirty, setDirty] = createSignal(initial.modified);
+  const [storageNotice, setStorageNotice] = createSignal(initial.notice);
   const [theme, setTheme] = createSignal<DemoTheme>(readInitialTheme());
   const [density, setDensity] = createSignal<Density>(readInitialDensity());
   const [paper, setPaper] = createSignal(true);
@@ -184,17 +147,15 @@ export function OmotenashiApp() {
     setContacts(nextContacts);
     setEdges(nextEdges);
     setDirty(true);
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ contacts: nextContacts, edges: nextEdges }),
-      );
-    } catch {}
+    setStorageNotice(
+      writeAddressBook({ contacts: nextContacts, edges: nextEdges })
+        ? ""
+        : "Browser storage is unavailable. These changes only apply in this tab.",
+    );
   }
 
   function resetDemo() {
-    const seedC = cloneSeedContacts();
-    const seedE = cloneSeedEdges();
+    const { contacts: seedC, edges: seedE } = seedAddressBook();
     setContacts(seedC);
     setEdges(seedE);
     setDirty(false);
@@ -203,9 +164,11 @@ export function OmotenashiApp() {
     setSelectedId(seedC[0]?.id ?? "");
     setFlipped(false);
     setPrintMode(false);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {}
+    setStorageNotice(
+      writeAddressBook()
+        ? ""
+        : "Browser storage is unavailable. The demo is reset in this tab.",
+    );
     announce("Restored the 20 synthetic demo contacts.");
   }
 
@@ -220,7 +183,13 @@ export function OmotenashiApp() {
   });
 
   function onKeyDown(e: KeyboardEvent) {
-    if (e.isComposing || e.altKey || document.querySelector("dialog[open]"))
+    if (
+      e.defaultPrevented ||
+      e.isComposing ||
+      e.altKey ||
+      e.shiftKey ||
+      document.querySelector("dialog[open]")
+    )
       return;
     if (!e.repeat && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
@@ -243,7 +212,7 @@ export function OmotenashiApp() {
         return;
       if (
         (e.target as HTMLElement | null)?.closest(
-          "[role=tablist], [role=listbox], .op-combo",
+          "button, a, [role=tablist], [role=listbox], .op-combo",
         )
       )
         return;
@@ -333,22 +302,7 @@ export function OmotenashiApp() {
       mode === "create"
         ? [saved, ...contacts()]
         : contacts().map((c) => (c.id === saved.id ? saved : c));
-    let nextEdges = [...edges()];
-    if (saved.introducedById) {
-      const exists = nextEdges.some(
-        (e) =>
-          (e.from === saved.id && e.to === saved.introducedById) ||
-          (e.to === saved.id && e.from === saved.introducedById),
-      );
-      if (!exists) {
-        nextEdges.push({
-          from: saved.introducedById,
-          to: saved.id,
-          label: saved.metWhere,
-          weight: 1,
-        });
-      }
-    }
+    const nextEdges = updateIntroduction(edges(), contactById().get(saved.id), saved);
     persist(nextContacts, nextEdges);
     setEditorOpen(false);
     chooseContact(saved.id);
@@ -391,7 +345,7 @@ export function OmotenashiApp() {
     if (!cur) return;
     mutateActiveContact(
       (c) => ({ ...c, dossierNotes: [text, ...c.dossierNotes] }),
-      "Saved private note for " + cur.en.name + ".",
+      "Added private note for " + cur.en.name + ".",
     );
   }
 
@@ -431,16 +385,12 @@ export function OmotenashiApp() {
     const otherId = linkTarget();
     if (!cur || !otherId || otherId === cur.id || !scopedNodeIds().has(otherId))
       return;
-    const exists = edges().some(
-      (edge) =>
-        (edge.from === cur.id && edge.to === otherId) ||
-        (edge.to === cur.id && edge.from === otherId),
-    );
+    const exists = edges().some((edge) => links(edge, cur.id, otherId));
     if (exists) return;
     const label = linkLabel().trim() || "Shared project";
     const nextEdges = [
       ...edges(),
-      { from: cur.id, to: otherId, label, weight: 1 },
+      { from: cur.id, to: otherId, label, weight: 1, fromCard: false },
     ];
     persist(contacts(), nextEdges);
     setLinkTarget("");
@@ -455,11 +405,13 @@ export function OmotenashiApp() {
   }
 
   function removeMeshEdge(from: string, to: string) {
-    const nextEdges = edges().filter(
-      (e) =>
-        !((e.from === from && e.to === to) || (e.from === to && e.to === from)),
+    const nextContacts = contacts().map((contact) =>
+      (contact.id === from && contact.introducedById === to) ||
+      (contact.id === to && contact.introducedById === from)
+        ? { ...contact, introducedById: undefined }
+        : contact,
     );
-    persist(contacts(), nextEdges);
+    persist(nextContacts, edges().filter((edge) => !links(edge, from, to)));
     announce("Removed mesh link.");
   }
 
@@ -897,6 +849,9 @@ export function OmotenashiApp() {
               aria-label={viewHeading()}
               class="om-main"
             >
+              <Show when={storageNotice()}>
+                <Notice status="pending">{storageNotice()}</Notice>
+              </Show>
               <AppShell
                 title="Omotenashi"
                 items={[

@@ -55,6 +55,7 @@ export interface IntroductionEdge {
   to: string;
   label: string;
   weight: number;
+  fromCard?: boolean;
 }
 
 // All people, introductions and meeting notes in this sample are fictional.
@@ -348,7 +349,7 @@ export const DEMO_CONTACTS: readonly DemoContact[] = entries.map(
 export const INTRODUCTION_EDGES: readonly IntroductionEdge[] =
   DEMO_CONTACTS.flatMap((c) =>
     c.introducedById
-      ? [{ from: c.introducedById, to: c.id, label: c.metWhere, weight: 1 }]
+      ? [{ from: c.introducedById, to: c.id, label: c.metWhere, weight: 1, fromCard: true }]
       : [],
   );
 

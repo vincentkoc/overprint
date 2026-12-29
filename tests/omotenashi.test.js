@@ -3,6 +3,27 @@ import test from "node:test";
 import { chromium } from "playwright";
 import { preview } from "../tools/preview.js";
 
+test("Omotenashi recovers from malformed saved cards without rewriting them", async (t) => {
+  const { server, url } = await preview();
+  t.after(() => server.close());
+  const browser = await chromium.launch({ channel: "chromium" });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const key = "overprint:omotenashi:v1";
+  const malformed = JSON.stringify({ contacts: [null], edges: [] });
+  await page.addInitScript(
+    ({ key, malformed }) => localStorage.setItem(key, malformed),
+    { key, malformed },
+  );
+  await page.goto(url + "omotenashi.html");
+  await page.getByText("Saved cards could not be read.", { exact: false }).waitFor();
+  assert.equal(
+    await page.locator(".om-card-shell .om-person-name").textContent(),
+    "Aiko Tanaka",
+  );
+  assert.equal(await page.evaluate((key) => localStorage.getItem(key), key), malformed);
+});
+
 test("Omotenashi cycles cards and prints only the two public faces", async (t) => {
   const { server, url } = await preview();
   t.after(() => server.close());
