@@ -30,17 +30,6 @@ Press **⌘K** or **Ctrl+K** to jump between examples, switch themes or toggle *
 
 Choose **Components → Conversation** for the Press console demo, where a four-step preflight links a graph, timeline, token budget, tool retry and operator approval. Choose **Components → Workspace** for the Record club demo. Try **Ink** and **Editorial** together, filter the sales table and use **Find artist** to open a network of shared credits. [Build your own catalogue](docs/guide.md#build-a-record-catalogue).
 
-## Omotenashi · a bilingual address book
-
-![Omotenashi card desk with the Washi theme](docs/previews/omotenashi.png)
-
-Choose **Omotenashi** with Ctrl+K or ⌘K, or open `/omotenashi.html` in the preview.
-Try **JP**, flip the card and open **Print view**. The 91 × 55 mm print pair
-contains the public details only. Use ← and → to cycle through matching
-cards. Try the Network view or edit a contact. Use fictional entries only:
-edits stay in this browser until **Reset demo**. The Washi palette and
-additional typefaces are local to this example.
-
 ## Working examples
 
 [![View Paper Studies: Daybreak, Afterimage and Tiled garden](docs/paper-studies.jpg)](docs/previews/showcase.png)
