@@ -75,7 +75,7 @@ try {
       assert.ok(libraryFiles.has(path.slice("dist/library/".length)), path);
     assert.match(
       path,
-      /^(README\.md|package\.json|LICENSE-MIT|NOTICE\.md|skills\/overprint\/SKILL\.md|docs\/guide\.md|src\/tokens\.json|src\/compiler\/[\w.-]+|dist\/library\/[\w.-]+)$/,
+      /^(README\.md|package\.json|LICENSE-MIT|NOTICE\.md|skills\/overprint\/SKILL\.md|docs\/guide\.md|src\/tokens\.json|src\/compiler\/[\w.-]+|dist\/compiler\/(solid-preset\.cjs|NOTICE\.txt)|dist\/library\/[\w.-]+)$/,
     );
   }
   const files = new Set(archive.files.map((file) => file.path));
@@ -115,7 +115,23 @@ try {
     await readFile(join(base, "package.json"), "utf8"),
   );
   assert.deepEqual(installed.bin, manifest.bin);
-  for (const path of ["LICENSE-MIT", "NOTICE.md"])
+  for (const name of ["babel-preset-solid", "parse5"])
+    assert.ok(!installed.dependencies[name], name);
+  run("npm", ["ls", "--omit=dev", "--all"]);
+  const lock = JSON.parse(
+    await readFile(join(root, "package-lock.json"), "utf8"),
+  );
+  assert.ok(
+    !Object.keys(lock.packages).some((path) =>
+      /node_modules\/(parse5|babel-preset-solid)$/.test(path),
+    ),
+  );
+  for (const path of [
+    "LICENSE-MIT",
+    "NOTICE.md",
+    "dist/compiler/NOTICE.txt",
+    "dist/compiler/solid-preset.cjs",
+  ])
     assert.deepEqual(await readFile(join(base, path)), await readFile(path));
   for (const name of ["geist", "geist-mono"]) {
     const font = "node_modules/@fontsource-variable/" + name;

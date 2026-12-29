@@ -103,3 +103,7 @@ Instrument Serif (regular and italic) and a Japanese subset of Noto Serif CJK JP
 See [Instrument Serif](site/omotenashi/fonts/instrumentserif-OFL.txt) and
 [Noto Serif](site/omotenashi/fonts/notoserifjp-OFL.txt). The Japanese subset
 covers the demo text; other characters use system fallback.
+
+## Bundled Solid compiler
+
+The npm package includes a build of `babel-preset-solid` and its compiler dependencies, including parse5. Their complete upstream licence texts are shipped in [`dist/compiler/NOTICE.txt`](dist/compiler/NOTICE.txt). The compiler still uses the installed `@babel/core` and TypeScript preset.

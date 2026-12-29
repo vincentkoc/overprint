@@ -2,7 +2,7 @@
 
 Start with a synthetic example of the task. Prefer a native element or a composition of existing components. Add a primitive when several consumers need the same interaction. Keep product-specific behaviour in the consuming app.
 
-1. Edit the canonical tokens, component or stylesheet in `src/`. Run `npm run build` to refresh generated files.
+1. Edit the canonical tokens, component or stylesheet in `src/`. Run `npm run build` to refresh generated files. A source checkout needs this build before running compiler code or tests because it generates the packaged Solid preset.
 2. Add a named example to `src/catalog.json`. Include the normal case, keyboard expectations, a failure or empty state when relevant, and the reason to choose it.
 3. Typecheck the public interface and test the behaviour. For a visual change, inspect Pop, Mono, Night and Ink at narrow and wide sizes. Check long labels, keyboard order, focus return, contrast, zoom, forced colours and reduced motion. Test with a screen reader before claiming accessibility conformance.
 4. Run `npm run check`. If an intentional design change affects the reference images, run `node tests/browser.js --update`, inspect all affected images and rerun the checks. Never refresh baselines just to silence a diff.

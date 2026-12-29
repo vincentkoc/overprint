@@ -106,7 +106,7 @@ export function compileTokens(source = base) {
 export function compileSolid(source, filename = "entry.tsx") {
   // Keep token-only invocations independent of the TSX compiler's startup cost.
   const { transformSync } = require("@babel/core");
-  const solid = require("babel-preset-solid");
+  const solid = require("../../dist/compiler/solid-preset.cjs");
   const typescript = require("@babel/preset-typescript").default;
   return (
     transformSync(source, {

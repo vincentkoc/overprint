@@ -2,6 +2,8 @@
 
 ## 0.4.0 · 29 December 2026
 
+- Ship the Solid compiler preset with parse5 8.1.1 to fix a parser denial of service. Keep compiler calls synchronous and token-only commands free of the Solid compiler load.
+
 - Keep all six new demos in the repository and gallery. The npm package ships the library, framework adapters, CLI, guide, licences and skill. Demo source, browser bundles, styles, audio and typefaces stay in the gallery build.
 - Add BLACKBOX at `#blackbox`. Replay a minute of synthetic machine signals, retry a failed inspection and review the evidence before downloading a local report.
 - Open Workspace in Components to try Payment explorer. Pay a fictional bakery over Lightning, watch a channel run short and retry on another route for a printed receipt.
