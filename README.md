@@ -2,7 +2,7 @@
 
 # Overprint
 
-Build data-rich interfaces with the typography of a print studio.
+Overprint is an open-source UI library for data-rich interfaces, inspired by the typography of a print studio.
 
 [![Solid 1.9.x](docs/badges/solid.svg)](docs/guide.md#choose-your-entry-point) [![React 19](docs/badges/react.svg)](site/hosts/react.ts) [![Vue 3.5](docs/badges/vue.svg)](site/hosts/vue.ts) [![Svelte 5](docs/badges/svelte.svg)](site/hosts/svelte.svelte) [![Node.js 22.15+](docs/badges/node.svg)](package.json) [![MIT licence](docs/badges/license.svg)](LICENSE-MIT) [![GitHub Sponsors](docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
@@ -105,7 +105,5 @@ npm run check
 ```
 
 The reference images come from macOS. Inspect font rendering differences before updating them. Automated checks don't replace a [screen reader walkthrough](docs/guide.md#screen-reader-walkthrough).
-
-The repository and npm package remain private.
 
 [MIT licence](LICENSE-MIT) · [Third-party notices](NOTICE.md) · [Contributing](CONTRIBUTING.md)

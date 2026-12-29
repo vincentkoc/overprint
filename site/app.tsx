@@ -157,7 +157,10 @@ function App() {
   const [page, setPage] = createSignal(location.hash.slice(1) || "showcase");
   const [commands, setCommands] = createSignal(false);
   const index = () =>
-    Math.max(0, demos.findIndex(({ slug }) => slug === page()));
+    Math.max(
+      0,
+      demos.findIndex(({ slug }) => slug === page()),
+    );
   const showcase = () =>
     !pages.some((n) => n.slug === page() && n.slug !== "showcase");
   createEffect(() => {
@@ -469,7 +472,12 @@ function App() {
             <Themes />
           </div>
         </header>
-        <main id="main" aria-label={demos[index()].name} tabIndex={-1} class="bound">
+        <main
+          id="main"
+          aria-label={demos[index()].name}
+          tabIndex={-1}
+          class="bound"
+        >
           <div class="example-bar">
             <button class="jump" {...dialogTrigger(() => setCommands(true))}>
               <Icon name="menu" size={16} />{" "}
@@ -527,10 +535,14 @@ function App() {
             <Match when={page() === "context"}>
               <ErrorBoundary
                 fallback={
-                  <p role="alert">Couldn’t load Context Surgeon. Reload to retry.</p>
+                  <p role="alert">
+                    Couldn’t load Context Surgeon. Reload to retry.
+                  </p>
                 }
               >
-                <Suspense fallback={<p role="status">Loading Context Surgeon…</p>}>
+                <Suspense
+                  fallback={<p role="status">Loading Context Surgeon…</p>}
+                >
                   <ContextSurgeon />
                 </Suspense>
               </ErrorBoundary>
@@ -696,6 +708,9 @@ function Guide() {
         ⌘K or Ctrl+K to find a component, jump to a page or change the view. Use
         ↑ and ↓ to choose a command and Enter to run it.
       </p>
+      <a href="./notices.txt" rel="license">
+        Licences and third-party notices
+      </a>
     </section>
   );
 }

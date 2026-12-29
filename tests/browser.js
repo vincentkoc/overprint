@@ -8,6 +8,7 @@ const { server, url } = await preview();
 const update = process.argv.includes("--update");
 const errors = new Set();
 let browser;
+let defaultViews = 0;
 try {
   browser = await chromium.launch({
     channel: "chromium",
@@ -137,6 +138,7 @@ try {
       ].entries()) {
         await page.goto(url + "#" + slug);
         await ready();
+        defaultViews++;
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - window.innerWidth,
         );
@@ -719,7 +721,7 @@ try {
   await audit("native");
   assert.deepEqual([...errors], []);
   console.log(
-    "104 default views, 8 Press views, layout comparison, native page, snapshots, scope, navigation, audio, focus and state passed",
+    `${defaultViews} default views, 8 Press views, layout comparison, native page, snapshots, scope, navigation, audio, focus and state passed`,
   );
 } finally {
   await browser?.close();

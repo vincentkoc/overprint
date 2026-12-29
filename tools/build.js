@@ -45,7 +45,7 @@ execFileSync(
   ["node_modules/typescript/bin/tsc", "--project", "tools/declarations.json"],
   { stdio: "inherit" },
 );
-console.log("Built private library");
+console.log("Built Overprint library");
 
 await build({
   entryPoints: ["src/interop.ts", "src/vue.ts", "src/react.ts"],

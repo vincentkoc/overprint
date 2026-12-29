@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "../tools/preview.js";
@@ -95,8 +96,20 @@ test("offline preview is opt-in, reopens without a network and clears only its o
   await page.locator(".cc-stage canvas").waitFor();
   await page.goto(url + "native.html");
   await page.getByLabel("Add a sleeve").check();
-  await context.setOffline(false);
   await page.goto(url + "#guide");
+  const link = page.getByRole("link", {
+    name: "Licences and third-party notices",
+  });
+  const notices = await link.evaluate(async (a) =>
+    (await fetch(a.href)).text(),
+  );
+  for (const path of [
+    "NOTICE.md",
+    "node_modules/@fontsource-variable/geist/LICENSE",
+    "node_modules/@fontsource-variable/geist-mono/LICENSE",
+  ])
+    assert.ok(notices.includes(await readFile(path, "utf8")), path);
+  await context.setOffline(false);
   await bell.click();
   await page.getByText(/Ready offline/).waitFor();
   await toggle.click();

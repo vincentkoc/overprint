@@ -2,7 +2,7 @@
 
 # Overprint
 
-Создавайте насыщенные данными интерфейсы с типографикой печатной мастерской.
+Overprint — библиотека с открытым исходным кодом для создания насыщенных данными интерфейсов. Её типографика вдохновлена работой печатной мастерской.
 
 [![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Svelte 5](../../docs/badges/svelte.svg)](../../site/hosts/svelte.svelte) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![Лицензия MIT](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
@@ -89,7 +89,5 @@ npm run check
 ```
 
 Эталонные снимки экрана сделаны в macOS. Прежде чем обновлять их, проверьте различия в отображении шрифтов. Автоматические проверки не заменяют [ручное тестирование с программой экранного доступа](../../docs/guide.md#screen-reader-walkthrough).
-
-Репозиторий и пакет npm остаются приватными.
 
 [Лицензия MIT](../../LICENSE-MIT) · [Уведомления о сторонних компонентах](../../NOTICE.md) · [Как внести вклад в проект](../../CONTRIBUTING.md)

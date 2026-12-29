@@ -15,6 +15,7 @@ const types = {
   mp3: "audio/mpeg",
   woff2: "font/woff2",
   json: "application/json",
+  txt: "text/plain; charset=utf-8",
 };
 export async function preview(port = 0) {
   const compressed = JSON.parse(
@@ -30,6 +31,7 @@ export async function preview(port = 0) {
     const pathname = new URL(req.url, "http://localhost").pathname;
     const file = pathname === "/" ? "index.html" : pathname.slice(1);
     if (
+      file !== "notices.txt" &&
       !/^(library\/)?[a-z0-9-]+\.(html|js|css|woff2|mp3|json)$/.test(file) &&
       !/^shared-[A-Z0-9]+\.js$/.test(file)
     )

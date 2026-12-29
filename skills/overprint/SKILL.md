@@ -1,6 +1,6 @@
 ---
 name: overprint
-description: Compose private Overprint pages using native HTML, SolidJS, React, Vue or Svelte.
+description: Compose Overprint pages using native HTML, SolidJS, React, Vue or Svelte.
 ---
 
 # Build a view

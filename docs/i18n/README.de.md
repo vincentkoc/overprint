@@ -2,7 +2,7 @@
 
 # Overprint
 
-Gestalte datenreiche Benutzeroberflächen mit der Typografie einer Druckwerkstatt.
+Overprint ist eine Open-Source-Bibliothek für datenreiche Benutzeroberflächen. Die Typografie ist von der Arbeit in einer Druckwerkstatt inspiriert.
 
 [![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Svelte 5](../../docs/badges/svelte.svg)](../../site/hosts/svelte.svelte) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![MIT-Lizenz](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
@@ -89,7 +89,5 @@ npm run check
 ```
 
 Die Referenzbilder wurden unter macOS erstellt. Prüfe vor einer Aktualisierung, ob es Unterschiede in der Schriftdarstellung gibt. Automatisierte Prüfungen ersetzen keinen [manuellen Test mit einem Screenreader](../../docs/guide.md#screen-reader-walkthrough).
-
-Repository und npm-Paket bleiben privat.
 
 [MIT-Lizenz](../../LICENSE-MIT) · [Hinweise zu Drittanbietern](../../NOTICE.md) · [Hinweise zur Mitarbeit](../../CONTRIBUTING.md)

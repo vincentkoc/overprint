@@ -1,7 +1,8 @@
 # Changes
 
-## Unreleased
+## 0.4.0 · 29 December 2026
 
+- Keep all six new demos in the repository and gallery. The npm package ships the library, framework adapters, CLI, guide, licences and skill. Demo source, browser bundles, styles, audio and typefaces stay in the gallery build.
 - Add BLACKBOX at `#blackbox`. Replay a minute of synthetic machine signals, retry a failed inspection and review the evidence before downloading a local report.
 - Open Workspace in Components to try Payment explorer. Pay a fictional bakery over Lightning, watch a channel run short and retry on another route for a printed receipt.
 - Add Context Surgeon to the showcase. Inspect a simulated context window, match source lines to a task, recover missing facts and reject a repair that trades one correct answer for another. Check a separate fact after recovery and compare the cost of the closing passage with the full document. Questions the original cannot answer are excluded from the score.
@@ -13,6 +14,8 @@
 - Track React and Vue host props per key so selection changes and parent renders keep unchanged graph and trace memos cached.
 - Add the Svelte 5 entry point (`@vincentkoc/overprint/svelte`) with native Surface and Button components plus SSR-safe NetworkGraph, TraceWaterfall, ContextMeter and EvalMatrix data views. Install Svelte 5 (`>=5.16`) and Solid 1.9 to use it.
 - Import the React and Vue entries during server rendering. Surface and Button render on the server, and each data view mounts in the browser after hydration. Previously any import from either entry failed in Node with a client-only API error. Data views now mount when their module resolves. Wait for the element instead of querying it synchronously after the first render.
+- Open the gallery’s Guide to read the runtime and font licences, even offline. Include the credits for DOM Expressions, S.js, S-array and udomdiff.
+- Configure `@vincentkoc/overprint` for public npm releases and include `LICENSE-MIT` in the package.
 - Show the Components heading and navigation while examples load. Keep those links usable if the gallery download fails.
 - Precompress preview text with Brotli during the build. Browsers can still request gzip or uncompressed text and fonts keep their original bytes.
 - Fetch the gallery module immediately on direct Components links, without downloading it on other pages.
@@ -43,7 +46,7 @@
 - Chat transcripts follow the newest message after layout and preserve the position of readers who scroll up.
 - Fit network graphs before first paint so the Lab inspector stays in place on phones.
 - Featured the Proof room production chart in the README header and linked the Paper Studies prints to the gallery preview in all eight languages.
-- Licensed Overprint under MIT, included third-party notices in the private package and clarified React and Vue support in all eight README editions.
+- Licensed Overprint under MIT, included third-party notices in the package and clarified React and Vue support in all eight README editions.
 - Heatmaps and waterfalls compute the peak and selected span once per update. Network graphs reuse their layout until orientation or graph inputs change.
 - Charts build data tables on first expansion and update only the affected cursor markers. The dashboard now totals both reporting periods in one pass.
 - The command palette creates options when opened. The kitchen sink loads code on first use and keeps it available offline.

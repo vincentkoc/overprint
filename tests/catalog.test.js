@@ -9,6 +9,11 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 test("every public component has one compilable example", async () => {
   const { metafile } = await bundleLibrary();
+  for (const path of Object.keys(metafile.inputs))
+    assert.ok(
+      path.startsWith("src/"),
+      "Non-library source in package: " + path,
+    );
   const [entry] = Object.values(metafile.outputs);
   assert.deepEqual(rows.map((r) => r.name).sort(), entry.exports.sort());
   assert.ok(

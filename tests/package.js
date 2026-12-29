@@ -7,7 +7,8 @@ import assert from "node:assert/strict";
 import { display } from "../tools/examples.js";
 import manifest from "../package.json" with { type: "json" };
 
-assert.equal(manifest.private, true);
+assert.ok(!manifest.private);
+assert.equal(manifest.publishConfig.access, "public");
 const root = await mkdtemp(resolve("dist/pack-"));
 try {
   const run = (program, args) =>
@@ -23,18 +24,66 @@ try {
       { encoding: "utf8" },
     ),
   );
+  // Pin the library payload so gallery bundles or demo assets cannot leak into npm.
+  const libraryFiles = new Set([
+    "app-shell.d.ts",
+    "catalog.json",
+    "chart-data.d.ts",
+    "chart-range.d.ts",
+    "charts.d.ts",
+    "composition.d.ts",
+    "conversation.d.ts",
+    "core.d.ts",
+    "geist-OFL.txt",
+    "geist-mono-OFL.txt",
+    "geist-mono.woff2",
+    "geist.woff2",
+    "graph-layout.d.ts",
+    "graph.d.ts",
+    "interop.d.ts",
+    "interop.js",
+    "mcp.js",
+    "overprint.css",
+    "react.d.ts",
+    "react.js",
+    "relationships.d.ts",
+    "solid.d.ts",
+    "solid.js",
+    "svelte-approval-prompt.svelte",
+    "svelte-button.svelte",
+    "svelte-chat-composer.svelte",
+    "svelte-chat-transcript.svelte",
+    "svelte-context-meter.svelte",
+    "svelte-eval-matrix.svelte",
+    "svelte-network-graph.svelte",
+    "svelte-server.js",
+    "svelte-source.js",
+    "svelte-surface.svelte",
+    "svelte-tool-call.svelte",
+    "svelte-trace-waterfall.svelte",
+    "svelte-view.svelte",
+    "svelte.d.ts",
+    "svelte.js",
+    "telemetry.d.ts",
+    "tokens.json",
+    "vue.d.ts",
+    "vue.js",
+    "workspace.d.ts",
+  ]);
   for (const { path } of archive.files) {
+    if (path.startsWith("dist/library/"))
+      assert.ok(libraryFiles.has(path.slice("dist/library/".length)), path);
     assert.match(
       path,
-      /^(README.md|package.json|NOTICE.md|skills\/overprint\/SKILL.md|docs\/guide.md|src\/tokens.json|src\/compiler\/[\w.-]+|dist\/library\/[\w.-]+)$/,
+      /^(README\.md|package\.json|LICENSE-MIT|NOTICE\.md|skills\/overprint\/SKILL\.md|docs\/guide\.md|src\/tokens\.json|src\/compiler\/[\w.-]+|dist\/library\/[\w.-]+)$/,
     );
   }
+  const files = new Set(archive.files.map((file) => file.path));
+  for (const path of Object.values(manifest.bin))
+    assert.ok(files.has(path), path);
   for (const path of ["./react", "./vue", "./svelte"]) {
     for (const target of Object.values(manifest.exports[path]))
-      assert.ok(
-        archive.files.some((file) => file.path === target.slice(2)),
-        target,
-      );
+      assert.ok(files.has(target.slice(2)), target);
   }
   const version = JSON.parse(
     await readFile("node_modules/solid-js/package.json", "utf8"),
@@ -62,6 +111,19 @@ try {
   ]);
   const base = join(root, "node_modules", manifest.name);
   assert.ok((await realpath(base)).startsWith(root + "/"));
+  const installed = JSON.parse(
+    await readFile(join(base, "package.json"), "utf8"),
+  );
+  assert.deepEqual(installed.bin, manifest.bin);
+  for (const path of ["LICENSE-MIT", "NOTICE.md"])
+    assert.deepEqual(await readFile(join(base, path)), await readFile(path));
+  for (const name of ["geist", "geist-mono"]) {
+    const font = "node_modules/@fontsource-variable/" + name;
+    assert.deepEqual(
+      await readFile(join(base, "dist/library", name + "-OFL.txt")),
+      await readFile(join(font, "LICENSE")),
+    );
+  }
   const source = [
     'import {render} from "solid-js/web";',
     'import {createSignal} from "solid-js";',
@@ -222,7 +284,7 @@ try {
     await browser.close();
   }
   console.log(
-    "Installed private tarball, checked",
+    "Installed local tarball, checked",
     display.length,
     "Solid examples plus all three typed host guides and rendered linked Solid controls in Chromium",
     archive.files.length,
