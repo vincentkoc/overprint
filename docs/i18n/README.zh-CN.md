@@ -2,7 +2,7 @@
 
 # Overprint
 
-用印刷工作室的排版风格，打造数据丰富的界面。
+Overprint 是一款开源 UI 组件库，专为数据密集型界面设计，排版灵感源自印刷工作室。
 
 [![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Svelte 5](../../docs/badges/svelte.svg)](../../site/hosts/svelte.svelte) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![MIT 许可证](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
@@ -89,7 +89,5 @@ npm run check
 ```
 
 基准截图来自 macOS。更新截图前，请先检查字体渲染差异。自动化检查不能代替[使用屏幕阅读器逐步验证](../../docs/guide.md#screen-reader-walkthrough)。
-
-仓库和 npm 包仍为私有。
 
 [MIT 许可证](../../LICENSE-MIT) · [第三方声明](../../NOTICE.md) · [贡献指南](../../CONTRIBUTING.md)

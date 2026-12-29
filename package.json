@@ -1,7 +1,13 @@
 {
   "name": "@vincentkoc/overprint",
-  "version": "0.3.0",
-  "private": true,
+  "version": "0.4.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vincentkoc/overprint.git"
+  },
   "description": "Typography, controls and graphics for information-dense interfaces.",
   "type": "module",
   "license": "MIT",
@@ -10,10 +16,12 @@
   },
   "files": [
     "dist/library",
+    "dist/compiler",
     "src/compiler",
     "src/tokens.json",
     "skills",
     "docs/guide.md",
+    "LICENSE-MIT",
     "NOTICE.md"
   ],
   "exports": {
@@ -41,8 +49,8 @@
     }
   },
   "bin": {
-    "overprint": "./src/compiler/cli.js",
-    "overprint-mcp": "./dist/library/mcp.js"
+    "overprint": "src/compiler/cli.js",
+    "overprint-mcp": "dist/library/mcp.js"
   },
   "scripts": {
     "build": "node tools/build.js",
@@ -78,7 +86,6 @@
     "@babel/core": "^7.28.0",
     "@babel/preset-typescript": "^7.27.0",
     "@modelcontextprotocol/sdk": "^1.27.0",
-    "babel-preset-solid": "^1.9.16",
     "zod": "^4.0.0"
   },
   "devDependencies": {
@@ -88,6 +95,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "axe-core": "^4.11.0",
+    "babel-preset-solid": "^1.9.16",
     "esbuild": "^0.28.1",
     "negotiator": "1.1.0",
     "playwright": "^1.57.0",
@@ -99,5 +107,10 @@
     "svelte": "5.63.0",
     "typescript": "^5.9.0",
     "vue": "3.5.43"
+  },
+  "overrides": {
+    "babel-preset-solid": {
+      "parse5": "8.1.1"
+    }
   }
 }

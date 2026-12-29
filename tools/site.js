@@ -125,12 +125,23 @@ await writeFile(
 for (const page of pages.filter((page) => page !== "index.html"))
   await copyFile("site/" + page, "dist/" + page);
 await copyFile("site/clearcoat/polisher.mp3", "dist/polisher.mp3");
+const notices = await Promise.all(
+  [
+    "NOTICE.md",
+    "dist/library/geist-OFL.txt",
+    "dist/library/geist-mono-OFL.txt",
+    "site/omotenashi/fonts/instrumentserif-OFL.txt",
+    "site/omotenashi/fonts/notoserifjp-OFL.txt",
+  ].map((file) => readFile(file, "utf8")),
+);
+await writeFile("dist/notices.txt", notices.join("\n"));
 const assets = [
   "polisher.mp3",
   ...pages,
   ...fonts,
   "omotenashi.js",
   "omotenashi.css",
+  "notices.txt",
   "site.css",
   ...demoStyles,
   ...Object.keys(metafile.outputs).map((path) => basename(path)),

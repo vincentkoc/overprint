@@ -8,7 +8,7 @@ Design a typographic system for reading, comparing and acting on information. A 
 
 ## Boundaries
 
-- Keep the package private. Never publish packages, a site, assets, design files or releases without separate approval.
+- Overprint is open source under the MIT licence. Publishing packages, a site, assets, design files or releases requires separate approval.
 - Author every layout, illustration, name, fixture, interaction and example from scratch. Use invented records and generated geometry. Never import private application designs, datasets, screenshots, brand assets, topology, identifiers, URLs or operations. No tracking, device queries, remote fonts or live integrations in the gallery.
 - Only the designated colour values and the type choice carry over. Acquire fonts independently from their licensed distribution. Include notices. Inspect staged files and packaged output before each delivery.
 - Write small signed commits and fast-forward main after each coherent change. Keep source and generated outputs separate.
@@ -29,7 +29,7 @@ Support scoped themes, comfortable, compact and editorial density, fluid layouts
 ## System contract
 
 1. One token source owns semantic roles, type, spacing, radii, motion, depth and layout. A deterministic CLI validates themes, contrast and mono, and emits scoped CSS, machine-readable tokens and design-tool inputs. Support consumer-authored themes with actionable errors. Never rewrite source during a build.
-2. Ship private, versioned, installable outputs. Native HTML and CSS stand alone. SolidJS consumers get typed, reactive components, compiled by the official Solid JSX transform with the runtime external. Provide a compiler entry for a consumer TSX file, and exercise a real downstream build. No framework dependency for the CSS path.
+2. Build a versioned npm package with public access. Native HTML and CSS stand alone. SolidJS consumers get typed, reactive components, compiled by the official Solid JSX transform with the runtime external. Provide a compiler entry for a consumer TSX file, and exercise a real downstream build. No framework dependency for the CSS path.
 3. Build reusable controls, field labels and help, selection, navigation, tabs, search, buttons, tables, badges, meters, charts, feedback, overlays, keyboard shortcuts and responsive layouts. Define empty, pending, error, disabled, selected and focus states. Include SVG icons, a labelled time series, text equivalents, legends and a heatmap. Document composition for status, activity, logs, usage, inspection and settings with synthetic creative examples.
 4. Provide an interactive catalogue with theme selection, live examples, implementation snippets, usage, accessibility notes, tokens, content guidance and migration instructions. Compose three distinct original mockups around printed editions, a listening programme and a workshop. They must work on small and large screens, respond to input and run without outside requests. Keep sample images limited to fictional mockups.
 5. Deliver a local design-tool bridge with generated Figma variables, styles and sample components, a machine-readable component catalogue, an agent skill and a read-only stdio MCP tool for discovery. Never connect to a design account or install globally. Clearly separate host testing from local contract testing.
@@ -52,4 +52,4 @@ Support scoped themes, comfortable, compact and editorial density, fluid layouts
 
 - Verify a clean locked install and reproducible build, typecheck, invalid inputs, installed package exports, native HTML, reactive compiled Solid, catalogue completeness, MCP round trip and design-tool generation.
 - Exercise all themes and mockups in a real browser at desktop and phone widths. Check overflow, theme persistence, keyboard and dialog focus, reduced motion, monochrome pixels, accessibility and visual snapshots. Target WCAG 2.2 AA. Keep manual assistive technology and design-host certification distinct from automated tests.
-- Verify GitHub privacy and exact main after delivery. Only explicitly authorized private source releases are permitted. No public deployment, registry publication or changes to consumer applications.
+- Verify the public repository and the exact commit on main after delivery. Test the package locally without publishing it or changing consumer applications.

@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { bundleLibrary } from "./solid.js";
 import { compileTokens } from "../src/compiler/index.js";
 import { paperTile } from "./grain.js";
+await import("./compiler.js");
 const dir = "dist/library/";
 await mkdir(dir, { recursive: true });
 const read = (p) => readFile(p, "utf8");
@@ -45,7 +46,7 @@ execFileSync(
   ["node_modules/typescript/bin/tsc", "--project", "tools/declarations.json"],
   { stdio: "inherit" },
 );
-console.log("Built private library");
+console.log("Built Overprint library");
 
 await build({
   entryPoints: ["src/interop.ts", "src/vue.ts", "src/react.ts"],

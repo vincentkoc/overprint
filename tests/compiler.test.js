@@ -13,7 +13,7 @@ test("token compilation leaves the TSX compiler unloaded", () => {
   for (const name of [
     "@babel/core",
     "@babel/preset-typescript",
-    "babel-preset-solid",
+    "../dist/compiler/solid-preset.cjs",
   ])
     assert.equal(require.cache[require.resolve(name)], undefined, name);
 });
@@ -39,6 +39,8 @@ test("Solid compiles reactive TSX to DOM instructions", () => {
     "export const Count=(p:{n:number})=><span>{p.n}</span>",
   );
   assert.match(js, /solid-js\/web/);
+  assert.match(js, /[#@]__PURE__/);
+  assert.throws(() => compileSolid("export const Broken = () => <span>"));
   assert.doesNotMatch(js, /p:\{|React\.createElement/);
 });
 

@@ -2,7 +2,7 @@
 
 # Overprint
 
-印刷工房のタイポグラフィで、豊富なデータを見せるインターフェースを作りましょう。
+Overprint は、豊富なデータを見せるためのオープンソースの UI ライブラリです。印刷工房のタイポグラフィから着想を得ています。
 
 [![Solid 1.9.x](../../docs/badges/solid.svg)](../../docs/guide.md#choose-your-entry-point) [![React 19](../../docs/badges/react.svg)](../../site/hosts/react.ts) [![Vue 3.5](../../docs/badges/vue.svg)](../../site/hosts/vue.ts) [![Svelte 5](../../docs/badges/svelte.svg)](../../site/hosts/svelte.svelte) [![Node.js 22.15+](../../docs/badges/node.svg)](../../package.json) [![MIT ライセンス](../../docs/badges/license.svg)](../../LICENSE-MIT) [![GitHub Sponsors](../../docs/badges/sponsor.svg)](https://github.com/sponsors/vincentkoc)
 
@@ -89,7 +89,5 @@ npm run check
 ```
 
 比較用の基準画像は macOS で撮影したものです。更新する前に、フォントの描画の違いを確認してください。自動チェックだけで済ませず、[スクリーンリーダーで一連の操作を確認](../../docs/guide.md#screen-reader-walkthrough)してください。
-
-リポジトリと npm パッケージは引き続き非公開です。
 
 [MIT ライセンス](../../LICENSE-MIT) · [サードパーティに関する表記](../../NOTICE.md) · [コントリビューションガイド](../../CONTRIBUTING.md)
