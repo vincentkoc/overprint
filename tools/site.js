@@ -1,13 +1,13 @@
 import { solidFiles } from "./solid.js";
 import { createHash, hash as digest } from "node:crypto";
 import { brotliCompressSync } from "node:zlib";
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { copyFile, readFile, readdir, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
 import tokens from "../src/tokens.json" with { type: "json" };
 import washi from "../site/omotenashi/washi.json" with { type: "json" };
 import { compileTokens, compileSolid } from "../src/compiler/index.js";
 import rows from "../src/catalog.json" with { type: "json" };
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import { sources, display } from "./examples.js";
 const snippets = {
   ...Object.fromEntries(rows.map(({ name }, i) => [name, display[i]])),
@@ -51,10 +51,16 @@ const plugin = {
     }));
   },
 };
-await build({
-  entryPoints: ["site/app.tsx", "site/catalogue.tsx"],
+const { metafile } = await build({
+  entryNames: "[name]",
+  metafile: true,
+  entryPoints: [
+    "site/app.tsx",
+    "site/catalogue.tsx",
+    "site/clearcoat/clearcoat.tsx",
+  ],
   splitting: true,
-  chunkNames: "shared",
+  chunkNames: "shared-[hash]",
   bundle: true,
   platform: "browser",
   format: "esm",
@@ -86,6 +92,9 @@ await writeFile(
 );
 const pages = ["index.html", "native.html", "omotenashi.html"];
 const styles = ["site.css", "desk.css", "press.css", "lab.css"];
+const demoStyles = (await readdir("site"))
+  .filter((name) => name.endsWith("-demo.css"))
+  .sort();
 await build({
   stdin: {
     contents: styles.map((name) => `@import "./${name}";`).join("\n"),
@@ -96,16 +105,35 @@ await build({
   outfile: "dist/site.css",
   minify: true,
 });
-for (const path of pages) await copyFile("site/" + path, "dist/" + path);
+if (demoStyles.length) {
+  await build({
+    entryPoints: demoStyles.map((name) => "site/" + name),
+    bundle: true,
+    outdir: "dist",
+    minify: true,
+  });
+}
+// Preload only the app's static imports. Lazy entries belong to their routes.
+const preloads = metafile.outputs["dist/app.js"].imports
+  .filter((item) => item.kind === "import-statement" && !item.external)
+  .map(({ path }) => `<link rel="modulepreload" href="./${basename(path)}" />`);
+const index = await readFile("site/index.html", "utf8");
+await writeFile(
+  "dist/index.html",
+  index.replace("<!-- shared modules -->", preloads.join("\n    ")),
+);
+for (const page of pages.filter((page) => page !== "index.html"))
+  await copyFile("site/" + page, "dist/" + page);
+await copyFile("site/clearcoat/polisher.mp3", "dist/polisher.mp3");
 const assets = [
+  "polisher.mp3",
   ...pages,
   ...fonts,
   "omotenashi.js",
   "omotenashi.css",
   "site.css",
-  "app.js",
-  "shared.js",
-  "catalogue.js",
+  ...demoStyles,
+  ...Object.keys(metafile.outputs).map((path) => basename(path)),
   "sources.js",
   "library/overprint.css",
   "library/geist.woff2",
@@ -119,7 +147,7 @@ const compressed = {};
 for (const path of assets) {
   const bytes = await readFile("dist/" + path);
   hash.update(path).update(bytes);
-  if (!path.endsWith(".woff2"))
+  if (!path.endsWith(".woff2") && !path.endsWith(".mp3"))
     compressed[digest("sha256", bytes)] =
       brotliCompressSync(bytes).toString("base64");
 }

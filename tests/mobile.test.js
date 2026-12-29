@@ -271,7 +271,7 @@ mobile(
 );
 
 mobile(
-  "the three showcases retain selections and return focus after taps",
+  "prints, records and workshops retain selections and return focus after taps",
   async ({ go, page, button }) => {
     await go("#showcase");
     const featured = button("View featured print");
@@ -533,6 +533,249 @@ mobile(
           assert.equal(await view.evaluate((el) => el.scrollLeft), 0);
         }
       }
+    }
+  },
+);
+
+mobile(
+  "Context Surgeon compares summaries and protects pinned evidence",
+  async ({ go, page, button }) => {
+    await go("#showcase");
+    await page
+      .getByRole("link", { name: "Context Surgeon", exact: true })
+      .tap();
+    const matrix = page.locator(".op-scores tbody");
+    const retained = page.locator(".cs-rule [role=status]");
+    const count = page.locator(".cs-number strong").first();
+    assert.equal(await count.innerText(), "94,216");
+    await page.getByLabel("Recovery target").selectOption("0");
+    await button("Compact & test").tap();
+    assert.equal(await count.innerText(), "16,648");
+    assert.match(await retained.innerText(), /3 \/ 5/);
+    const lost = matrix.locator("tr").nth(1).locator("button").last();
+    await lost.focus();
+    await page.keyboard.press("Enter");
+    assert.match(await page.locator(".cs-answers").innerText(), /production/);
+    await page.getByRole("button", { name: /Restore fact/ }).tap();
+    assert.match(await retained.innerText(), /4 \/ 5/);
+    assert.doesNotMatch(
+      await page.locator(".cs-detail p").first().innerText(),
+      /production/,
+    );
+    await button("Undo").tap();
+    assert.match(await retained.innerText(), /3 \/ 5/);
+    await button("Pin").tap();
+    await button("Compact & test").tap();
+    assert.match(await retained.innerText(), /4 \/ 5/);
+    await page.locator(".cs-key button").first().tap();
+    await button("Cut").tap();
+    await button("Restore & pin source").tap();
+    assert.match(await retained.innerText(), /5 \/ 5/);
+    await page.getByLabel("Scenario").selectOption("1");
+    assert.match(await matrix.innerText(), /How many copies/);
+    await button("Compact & test").tap();
+    await button("Reset").tap();
+    assert.match(await retained.innerText(), /5 \/ 5/);
+  },
+);
+
+mobile(
+  "Context Surgeon recovers corrections first and uses remaining room for failed checks",
+  async ({ go, page, button }) => {
+    await go("#context");
+    const budget = page.getByLabel("Recovery target");
+    const recover = button("Recover to target");
+    const retained = page.locator(".cs-rule [role=status]");
+    const count = page.locator(".cs-number strong").first();
+    const note = page.locator(".cs-recovery [role=status]");
+    const auto = page.locator(".cs-number").last().locator("span");
+    for (const [i, correction] of [
+      "staging only",
+      "50 copies",
+      "Friday",
+    ].entries()) {
+      await page.getByLabel("Scenario").selectOption(String(i));
+      assert.equal(await budget.inputValue(), "1");
+      await button("Compact & test").tap();
+      assert.match(await retained.innerText(), /4 \/ 5/);
+      assert.ok((await note.innerText()).includes(correction));
+      assert.ok(await recover.isDisabled());
+      if (!i) assert.equal(await count.innerText(), "16,655");
+      await button("Undo recovery").tap();
+      assert.match(await retained.innerText(), /3 \/ 5/);
+      assert.equal(await auto.innerText(), "80% auto");
+      await button("Compact & test").tap();
+      const before = await count.innerText();
+      await budget.selectOption("2");
+      assert.equal(await count.innerText(), before);
+      await recover.focus();
+      await page.keyboard.press("Enter");
+      assert.match(await retained.innerText(), /5 \/ 5/);
+      assert.equal(await auto.innerText(), "80% auto");
+      if (!i) assert.equal(await count.innerText(), "16,659");
+      await budget.selectOption("0");
+      assert.match(await note.innerText(), /over target/);
+      assert.equal(await auto.innerText(), "60% auto");
+      assert.match(await retained.innerText(), /5 \/ 5/);
+      await button("Undo recovery").tap();
+      assert.equal(await count.innerText(), before);
+      assert.ok(await recover.isDisabled());
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      );
+    }
+    await button("Reset").tap();
+    await button("Cut").tap();
+    await button("Compact & test").tap();
+    await budget.selectOption("3");
+    assert.ok(await recover.isDisabled());
+    assert.match(await retained.innerText(), /4 \/ 5/);
+  },
+);
+
+mobile(
+  "Context Surgeon chooses a matching source line and suggests a target without changing the draft",
+  async ({ go, page, button }) => {
+    await go("#context");
+    const fit = page.getByLabel("Recovery target");
+    const count = page.locator(".cs-number strong").first();
+    const retained = page.locator(".cs-rule [role=status]");
+    for (const [i, line] of [
+      "checkout.retry failed",
+      "120 gsm",
+      "38 interviews",
+    ].entries()) {
+      await page.getByLabel("Scenario").selectOption(String(i));
+      await button("Reset").tap();
+      assert.ok(await button("Focus on task").isDisabled());
+      await button("Compact & test").tap();
+      const before = await count.innerText();
+      await button("Focus on task").focus();
+      await page.keyboard.press("Enter");
+      assert.match(await retained.innerText(), /5 \/ 5/);
+      assert.ok(
+        (await page.locator(".cs-detail p").first().innerText()).includes(line),
+      );
+      assert.equal(
+        await page.locator(".cs-number").last().locator("span").innerText(),
+        "80% auto",
+      );
+      assert.ok(
+        Number((await count.innerText()).replace(",", "")) <
+          Number(before.replace(",", "")),
+      );
+      await button("Undo").tap();
+      assert.equal(await count.innerText(), before);
+      await button("Use Roomy").tap();
+      assert.equal(await fit.inputValue(), "2");
+      assert.equal(await count.innerText(), before);
+      await button("Recover to target").tap();
+      assert.match(await retained.innerText(), /5 \/ 5/);
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    await button("Reset").tap();
+    await button("Pin").tap();
+    await button("Compact & test").tap();
+    assert.ok(await button("Focus on task").isDisabled());
+  },
+);
+
+mobile(
+  "Context Surgeon rejects answer swaps before recovering the closing passage",
+  async ({ go, page, button }) => {
+    await go("#context");
+    const follow = page.locator(".cs-follow");
+    const tokens = async () =>
+      Number(
+        (await page.locator(".cs-number strong").first().innerText()).replace(
+          ",",
+          "",
+        ),
+      );
+    const score = () => page.locator(".cs-rule [role=status]").innerText();
+    const status = () => follow.locator("[role=status]").textContent();
+    await follow.locator("summary").tap();
+    assert.ok(await follow.locator("[role=status]").isVisible());
+    for (const [i, line] of [
+      "changed the order schema",
+      "freight lift after 10 am",
+      "South Pier remains in scope",
+    ].entries()) {
+      await page.getByLabel("Scenario").selectOption(String(i));
+      await button("Reset").tap();
+      assert.equal(await status(), "Supported");
+      await button("Compact & test").tap();
+      await button("Focus on task").tap();
+      assert.match(await score(), /5 \/ 5/);
+      assert.equal(await status(), "Missing context");
+      assert.match(await follow.innerText(), /Answer retention · 1 \/ 2/);
+      assert.match(await follow.innerText(), /Inconclusive/);
+      const before = await tokens();
+      assert.ok((await follow.innerText()).includes(line));
+      await button("Test short repair").tap();
+      const rollback = await follow.getByRole("alert").innerText();
+      assert.match(rollback, /Rolled back/);
+      assert.ok(rollback.includes(["build 121", "Studio 4", "North Pier"][i]));
+      assert.equal(await tokens(), before);
+      assert.match(await score(), /5 \/ 5/);
+      assert.equal(await status(), "Missing context");
+      assert.match(await follow.innerText(), /Answer retention · 1 \/ 2/);
+      await button("Make room · Full window").tap();
+      assert.equal(await tokens(), before);
+      await button("Recover & retest").focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await status(), "Supported");
+      assert.match(await score(), /5 \/ 5/);
+      assert.ok((await tokens()) > before);
+      assert.match(await follow.innerText(), /Answer retention · 2 \/ 2/);
+      assert.match(await follow.innerText(), /Retest passed/);
+      const repaired = await tokens();
+      const panel = page.locator(".cs-validation");
+      const reference = ["§4", "south entrance", "equipment failure"][i];
+      assert.ok(!(await panel.innerText()).includes(reference));
+      await button("Validate fresh question").tap();
+      assert.equal(await tokens(), repaired);
+      assert.match(await panel.innerText(), /0 \/ 1 retained/i);
+      assert.ok((await panel.innerText()).includes(reference));
+      assert.match(await score(), /5 \/ 5/);
+      assert.match(await follow.innerText(), /Answer retention · 2 \/ 2/);
+      await button("Full").focus();
+      await page.keyboard.press("Enter");
+      assert.match(await panel.innerText(), /1 \/ 1 retained/i);
+      assert.ok((await tokens()) > repaired);
+      assert.equal(
+        (await panel.locator(".cs-answers strong").allTextContents()).join("|"),
+        [reference, "Missing", reference].join("|"),
+      );
+      await button("Undo").tap();
+      assert.equal(await tokens(), repaired);
+      assert.match(await panel.innerText(), /0 \/ 1 retained/i);
+      await button("Brief").tap();
+      assert.equal(await panel.count(), 0);
+      await button("Recover & retest").tap();
+      assert.ok(
+        (await page.locator(".cs-detail p").first().innerText()).includes(line),
+      );
+      await button("Undo").tap();
+      assert.equal(await tokens(), before);
+      assert.equal(await status(), "Missing context");
+      assert.doesNotMatch(
+        await follow.innerText(),
+        /Retest passed|Rolled back/,
+      );
+      assert.equal(await button("Test short repair").count(), 1);
+      await button("Cut").tap();
+      assert.match(await follow.innerText(), /Answer retention · 0 \/ 2/);
+      assert.equal(await button("Recover & retest").count(), 0);
+      await button("Pin").tap();
+      assert.equal(await status(), "Supported");
+      assert.equal(await button("Recover & retest").count(), 0);
     }
   },
 );

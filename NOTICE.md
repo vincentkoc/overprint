@@ -30,6 +30,10 @@ SOFTWARE.
 
 ## Third-party material
 
+### Clearcoat motor · Creative Commons Attribution 4.0
+
+The gallery uses [Orbital car polisher, start, run steady, stop](https://freesound.org/people/designerschoice/sounds/851443/) by Nicholas A. Judy (The Designer’s Choice), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The recording was trimmed, filtered, mixed to mono, crossfaded for looping and re-encoded. Playback speed varies with pad heat.
+
 ### Geist and Geist Mono · SIL Open Font License 1.1
 
 Copyright 2024 The Geist Project Authors ([Geist](https://github.com/vercel/geist-font)). The build copies the unmodified Latin variable fonts from `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`. Keep `geist-OFL.txt` and `geist-mono-OFL.txt` with the corresponding WOFF2 files when copying them from `dist/library/`. Each text file contains the upstream copyright notice and full font licence.

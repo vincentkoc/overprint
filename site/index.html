@@ -24,13 +24,14 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="modulepreload" href="./shared.js" />
+    <!-- shared modules -->
     <script>
       // Discover the lazy route alongside the entry module on a direct visit.
-      if (location.hash === "#components") {
+      if (["#components", "#clearcoat"].includes(location.hash)) {
         const link = document.createElement("link");
         link.rel = "modulepreload";
-        link.href = "./catalogue.js";
+        link.href =
+          location.hash === "#clearcoat" ? "./clearcoat.js" : "./catalogue.js";
         document.head.append(link);
       }
     </script>

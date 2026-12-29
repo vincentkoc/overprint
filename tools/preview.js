@@ -12,6 +12,7 @@ const types = {
   html: "text/html",
   js: "text/javascript",
   css: "text/css",
+  mp3: "audio/mpeg",
   woff2: "font/woff2",
   json: "application/json",
 };
@@ -28,7 +29,10 @@ export async function preview(port = 0) {
   const server = createServer(async (req, res) => {
     const pathname = new URL(req.url, "http://localhost").pathname;
     const file = pathname === "/" ? "index.html" : pathname.slice(1);
-    if (!/^(library\/)?[a-z0-9-]+\.(html|js|css|woff2|json)$/.test(file))
+    if (
+      !/^(library\/)?[a-z0-9-]+\.(html|js|css|woff2|mp3|json)$/.test(file) &&
+      !/^shared-[A-Z0-9]+\.js$/.test(file)
+    )
       return res.writeHead(404).end();
     const type = types[file.split(".").pop()];
     res.setHeader("Vary", "Accept-Encoding");
@@ -37,10 +41,11 @@ export async function preview(port = 0) {
       const client = new Negotiator(req);
       const br =
         type !== "font/woff2" &&
+        type !== "audio/mpeg" &&
         client.encodings().includes("br") &&
         compressed[hash("sha256", bytes)];
       const formats =
-        type === "font/woff2"
+        type === "font/woff2" || type === "audio/mpeg"
           ? ["identity"]
           : br
             ? ["br", "gzip", "identity"]
