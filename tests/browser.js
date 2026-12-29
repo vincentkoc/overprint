@@ -130,6 +130,7 @@ try {
         "activity",
         "lab",
         "proof",
+        "blackbox",
         "context",
       ].entries()) {
         await page.goto(url + "#" + slug);

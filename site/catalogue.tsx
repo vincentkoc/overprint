@@ -1,4 +1,4 @@
-import { createMemo, For, Show } from "solid-js";
+import { createMemo, ErrorBoundary, For, Show, Suspense } from "solid-js";
 import { examples, usage } from "virtual:examples";
 import { Button, Input, Notice, Panel } from "../src/solid";
 import {
@@ -12,6 +12,12 @@ import {
 import { Source } from "./source";
 import { PressConsole } from "./press-console";
 import { RecordClub } from "./record-club";
+import { loadDemo } from "./load-demo";
+
+const PaymentExplorer = loadDemo(
+  async () => ({ default: (await import("./payment-explorer")).PaymentExplorer }),
+  "payments-demo.css",
+);
 export default function Catalogue() {
   const visible = createMemo(() => {
     const term = query().trim().toLowerCase();
@@ -65,6 +71,11 @@ export default function Catalogue() {
       </Show>
       <Show when={group() === "Workspace" && !query()}>
         <RecordClub />
+        <ErrorBoundary fallback={<p role="alert">Couldn’t load Payment explorer. Reload to retry.</p>}>
+          <Suspense fallback={<p role="status">Loading Payment explorer…</p>}>
+            <PaymentExplorer />
+          </Suspense>
+        </ErrorBoundary>
       </Show>
       <For
         each={visible()}

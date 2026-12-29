@@ -48,6 +48,10 @@ import { ProofRoom } from "./proof-room";
 import { Lab, CaptionStudy } from "./lab";
 import { loadDemo } from "./load-demo";
 const Catalogue = lazy(() => import("./catalogue"));
+const Blackbox = loadDemo(
+  async () => ({ default: (await import("./blackbox")).Blackbox }),
+  "blackbox-demo.css",
+);
 const ContextSurgeon = loadDemo(
   async () => ({ default: (await import("./context-surgeon")).ContextSurgeon }),
   "context-demo.css",
@@ -75,6 +79,7 @@ const demos = [
   { slug: "showcase", name: "Paper Studies" },
   { slug: "records", name: "Side B" },
   { slug: "workshops", name: "Open Studio" },
+  { slug: "blackbox", name: "BLACKBOX" },
   { slug: "context", name: "Context Surgeon" },
 ];
 const themes = Object.keys(tokens.themes) as Theme[];
@@ -471,6 +476,17 @@ function App() {
             </Match>
             <Match when={page() === "workshops"}>
               <Workshop />
+            </Match>
+            <Match when={page() === "blackbox"}>
+              <ErrorBoundary
+                fallback={
+                  <p role="alert">Couldn’t load BLACKBOX. Reload to retry.</p>
+                }
+              >
+                <Suspense fallback={<p role="status">Loading BLACKBOX…</p>}>
+                  <Blackbox />
+                </Suspense>
+              </ErrorBoundary>
             </Match>
             <Match when={page() === "context"}>
               <ErrorBoundary
