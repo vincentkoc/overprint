@@ -48,6 +48,14 @@ import { ProofRoom } from "./proof-room";
 import { Lab, CaptionStudy } from "./lab";
 import { loadDemo } from "./load-demo";
 const Catalogue = lazy(() => import("./catalogue"));
+const Blackbox = loadDemo(
+  async () => ({ default: (await import("./blackbox")).Blackbox }),
+  "blackbox-demo.css",
+);
+const ContextSurgeon = loadDemo(
+  async () => ({ default: (await import("./context-surgeon")).ContextSurgeon }),
+  "context-demo.css",
+);
 const Papers = loadDemo(() => import("./papers"), "papers-demo.css");
 const names = ["Showcase", "Lab", "Admin", "Components", "Tokens", "Guide"];
 function Themes() {
@@ -68,7 +76,13 @@ function Themes() {
     </div>
   );
 }
-const demos = ["Paper Studies", "Side B", "Open Studio"];
+const demos = [
+  { slug: "showcase", name: "Paper Studies" },
+  { slug: "records", name: "Side B" },
+  { slug: "workshops", name: "Open Studio" },
+  { slug: "blackbox", name: "BLACKBOX" },
+  { slug: "context", name: "Context Surgeon" },
+];
 const themes = Object.keys(tokens.themes) as Theme[];
 // The comparison is URL-only and never overwrites normal preview preferences.
 const layout = () => new URLSearchParams(location.search).get("layout");
@@ -138,12 +152,12 @@ function App() {
   const [page, setPage] = createSignal(location.hash.slice(1) || "showcase");
   const [commands, setCommands] = createSignal(false);
   const index = () =>
-    Math.max(0, ["showcase", "records", "workshops"].indexOf(page()));
+    Math.max(0, demos.findIndex(({ slug }) => slug === page()));
   const showcase = () =>
     !pages.some((n) => n.slug === page() && n.slug !== "showcase");
   createEffect(() => {
     const title = showcase()
-      ? demos[index()]
+      ? demos[index()].name
       : pages.find((p) => p.slug === page())?.name;
     document.title = title + " · Overprint";
   });
@@ -205,10 +219,10 @@ function App() {
       group: i < libraryStart ? "Workspace" : "Library",
       run: () => go(slug),
     })),
-    ...demos.map((label, i) => ({
-      label,
+    ...demos.map(({ slug, name }) => ({
+      label: name,
       group: "Examples",
-      run: () => go(["showcase", "records", "workshops"][i]),
+      run: () => go(slug),
     })),
     ...(["jobs", "admin"].includes(page())
       ? [{ label: "New job", group: "Actions", run: () => studio.edit() }]
@@ -444,7 +458,7 @@ function App() {
             <Themes />
           </div>
         </header>
-        <main id="main" aria-label={demos[index()]} tabIndex={-1} class="bound">
+        <main id="main" aria-label={demos[index()].name} tabIndex={-1} class="bound">
           <div class="example-bar">
             <button class="jump" {...dialogTrigger(() => setCommands(true))}>
               <Icon name="menu" size={16} />{" "}
@@ -454,10 +468,10 @@ function App() {
               <For each={demos}>
                 {(d, i) => (
                   <a
-                    href={"#" + ["showcase", "records", "workshops"][i()]}
+                    href={"#" + d.slug}
                     aria-current={index() === i() ? "page" : undefined}
                   >
-                    <small>0{i() + 1}</small> {d}
+                    <small>0{i() + 1}</small> {d.name}
                   </a>
                 )}
               </For>
@@ -476,6 +490,28 @@ function App() {
             </Match>
             <Match when={page() === "workshops"}>
               <Workshop />
+            </Match>
+            <Match when={page() === "blackbox"}>
+              <ErrorBoundary
+                fallback={
+                  <p role="alert">Couldn’t load BLACKBOX. Reload to retry.</p>
+                }
+              >
+                <Suspense fallback={<p role="status">Loading BLACKBOX…</p>}>
+                  <Blackbox />
+                </Suspense>
+              </ErrorBoundary>
+            </Match>
+            <Match when={page() === "context"}>
+              <ErrorBoundary
+                fallback={
+                  <p role="alert">Couldn’t load Context Surgeon. Reload to retry.</p>
+                }
+              >
+                <Suspense fallback={<p role="status">Loading Context Surgeon…</p>}>
+                  <ContextSurgeon />
+                </Suspense>
+              </ErrorBoundary>
             </Match>
           </Cases>
         </main>
