@@ -1,4 +1,4 @@
-import { batch, createSignal, For, Show } from "solid-js";
+import { batch, createSignal, For, Index, Show } from "solid-js";
 import { Badge, Button, Icon, LiveRegion, Log, Notice } from "../src/core";
 
 // A fixed, synthetic note. Nothing here is compiled: each state pairs a source with its proof.
@@ -62,7 +62,11 @@ const build = (at: string, clean: boolean) => [
   "Output written on note.pdf (1 page).",
   clean ? "No warnings." : "1 warning.",
 ];
-const time = (n: number) => "10:" + String(n).padStart(2, "0");
+const time = (minutes: number) =>
+  [Math.floor((600 + minutes) / 60) % 24, minutes % 60]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+const fileNames = ["note.tex", "table-drying.tex"] as const;
 // Warning: the reference is unresolved. Edited: the source is fixed, the proof is not. Clean: both agree.
 type State = "warning" | "edited" | "clean";
 const once = (run: () => void) => (e: MouseEvent) => {
@@ -72,15 +76,13 @@ const once = (run: () => void) => (e: MouseEvent) => {
 export default function Papers() {
   let root!: HTMLDivElement;
   const [state, setState] = createSignal<State>("warning");
-  // The proof only changes on refresh, so it keeps its own copy of the state.
-  const [proof, setProof] = createSignal<"warning" | "clean">("warning");
-  const [file, setFile] = createSignal("note.tex");
+  const [file, setFile] = createSignal<(typeof fileNames)[number]>("note.tex");
   const [followed, setFollowed] = createSignal(false);
   const [built, setBuilt] = createSignal(24);
-  const [lines, setLines] = createSignal(build(time(24), false));
   const [message, setMessage] = createSignal("");
-  const files = () => [note(state() === "warning" ? wrong : right), table];
-  const shown = () => files().find((f) => f.name === file())!;
+  const shown = () =>
+    file() === "note.tex" ? note(state() === "warning" ? wrong : right) : table;
+  const lines = () => build(time(built()), state() === "clean");
   const status = () =>
     state() === "warning"
       ? "1 warning"
@@ -107,23 +109,14 @@ export default function Papers() {
       "Correction applied to line 13. The proof is out of date. Refresh the proof to check it.",
     );
     focus(".papers-refresh");
-    // The second press of a double click lands on the lines that moved up and would take focus.
-    const hold = (e: MouseEvent) => {
-      if (e.detail > 1) e.preventDefault();
-    };
-    document.addEventListener("mousedown", hold, true);
-    setTimeout(
-      () => document.removeEventListener("mousedown", hold, true),
-      600,
-    );
   }
   function refresh() {
     const next = built() + 1;
-    setBuilt(next);
     const clean = state() !== "warning";
-    setProof(clean ? "clean" : "warning");
-    if (clean) setState("clean");
-    setLines(build(time(next), clean));
+    batch(() => {
+      setBuilt(next);
+      if (clean) setState("clean");
+    });
     setMessage(
       clean
         ? "Proof refreshed at " +
@@ -138,16 +131,26 @@ export default function Papers() {
   function reset() {
     batch(() => {
       setState("warning");
-      setProof("warning");
       setFile("note.tex");
       setFollowed(false);
       setBuilt(24);
-      setLines(build(time(24), false));
     });
     setMessage("Reset. The note is back to its first draft with 1 warning.");
   }
   return (
-    <div class="papers" ref={root}>
+    <div
+      class="papers"
+      ref={root}
+      onMouseDown={(event) => {
+        // Removing the correction can put a different control under the second click.
+        if (
+          event.detail > 1 &&
+          state() === "edited" &&
+          document.activeElement === root.querySelector(".papers-refresh")
+        )
+          event.preventDefault();
+      }}
+    >
       <div class="bar page-title">
         <div>
           <div class="op-meta">Simulation · fixed note · nothing compiled</div>
@@ -215,25 +218,25 @@ export default function Papers() {
           <span class="op-meta">{shown().lines.length} lines</span>
         </div>
         <ul class="papers-files" aria-label="Files">
-          <For each={files()}>
-            {(f) => (
+          <For each={fileNames}>
+            {(name) => (
               <li>
                 <button
                   type="button"
-                  aria-pressed={f.name === file()}
-                  onClick={() => setFile(f.name)}
+                  aria-pressed={name === file()}
+                  onClick={() => setFile(name)}
                 >
                   <Icon name="copy" size={14} />
-                  {f.name}
+                  {name}
                 </button>
               </li>
             )}
           </For>
         </ul>
         <ol class="papers-lines" aria-label={shown().name}>
-          <For each={shown().lines}>
+          <Index each={shown().lines}>
             {(text, i) => {
-              const n = i() + 1;
+              const n = i + 1;
               const flagged = () => shown().name === "note.tex" && n === target;
               return (
                 <li
@@ -249,7 +252,7 @@ export default function Papers() {
                   tabIndex={flagged() ? -1 : undefined}
                 >
                   <span class="op-sr-only">Line {n}: </span>
-                  <code>{text}</code>
+                  <code>{text()}</code>
                   <Show when={flagged() && state() === "warning"}>
                     <div class="papers-fix" role="group" aria-label="Line 13">
                       <p>
@@ -279,7 +282,7 @@ export default function Papers() {
                 </li>
               );
             }}
-          </For>
+          </Index>
         </ol>
       </section>
       <section class="sheet papers-proof" aria-labelledby="papers-proof">
@@ -331,7 +334,7 @@ export default function Papers() {
             <p>
               Table&nbsp;
               <Show
-                when={proof() === "clean"}
+                when={state() === "clean"}
                 fallback={
                   <mark class="papers-ref" data-ref="unresolved">
                     ??<span class="op-sr-only"> (unresolved reference)</span>

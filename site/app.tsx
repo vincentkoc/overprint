@@ -46,10 +46,9 @@ import { createStudio } from "./studio";
 import { Dashboard } from "./dashboard";
 import { ProofRoom } from "./proof-room";
 import { Lab, CaptionStudy } from "./lab";
+import { loadDemo } from "./load-demo";
 const Catalogue = lazy(() => import("./catalogue"));
-const Papers = lazy(() =>
-  import("./catalogue").then((m) => ({ default: m.Papers })),
-);
+const Papers = loadDemo(() => import("./papers"), "papers-demo.css");
 const names = ["Showcase", "Lab", "Admin", "Components", "Tokens", "Guide"];
 function Themes() {
   return (
